@@ -100,7 +100,7 @@ class TranscriptionSettings:
     max_output_tokens: int
 
 
-DEFAULT_OCR_MODEL = "gpt-5.6-luna"
+DEFAULT_OCR_MODEL = "gpt-6-luna"
 DEFAULT_OCR_REASONING_EFFORT = "none"
 DEFAULT_OCR_TIMEOUT_SECONDS = 40.0
 DEFAULT_OCR_MAX_OUTPUT_TOKENS = 4096
