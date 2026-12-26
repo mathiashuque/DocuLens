@@ -95,3 +95,31 @@ async def test_incomplete_output_is_a_retryable_failure(text: str) -> None:
         await _call(client)
 
     assert excinfo.value.retryable
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("model", "expected"),
+    [("gpt-6-luna", {"effort": "none"}), ("gpt-4o-mini", None)],
+)
+async def test_luna_models_are_called_with_reasoning_off(
+    model: str, expected: dict[str, str] | None
+) -> None:
+    """Luna reasons at `medium` by default, which spends the output limit.
+    Models without reasoning reject the field."""
+    seen: list[dict[str, object]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=_body('{"text": "ok"}'))
+
+    await complete_structured(
+        _client(handler),
+        model=model,
+        system_instruction="system",
+        user_content="user",
+        output_type=_Out,
+        max_output_tokens=10,
+    )
+
+    assert seen[0].get("reasoning") == expected
