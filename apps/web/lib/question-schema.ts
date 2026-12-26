@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { documentStatusSchema } from "./document-schema";
+
 export const MAX_QUESTION_LENGTH = 2000;
 
 export const questionRequestSchema = z.object({
@@ -11,6 +13,8 @@ const citationSchema = z.object({
   chunk_id: z.uuid(),
   page: z.number().int().positive(),
   evidence: z.string().trim().min(1),
+  /** The quote comes from an automatic transcription of a scanned page. */
+  transcribed: z.boolean().optional(),
 });
 export type QuestionCitation = z.infer<typeof citationSchema>;
 
@@ -42,6 +46,23 @@ export const indexResponseSchema = z.object({
   status: z.literal("completed"),
 });
 export type IndexResponse = z.infer<typeof indexResponseSchema>;
+
+/** Progress over the pages that needed transcription, not the whole document. */
+export const transcriptionResponseSchema = z.object({
+  document_id: z.uuid(),
+  status: documentStatusSchema,
+  finished_pages: z.number().int().nonnegative(),
+  pending_pages: z.number().int().nonnegative(),
+});
+export type TranscriptionResponse = z.infer<typeof transcriptionResponseSchema>;
+
+export function parseTranscriptionResponseForDocument(documentId: string, data: unknown) {
+  const result = transcriptionResponseSchema.safeParse(data);
+  if (!result.success || result.data.document_id !== documentId) {
+    return { success: false as const };
+  }
+  return { success: true as const, data: result.data };
+}
 
 export function parseQuestionResponseForDocument(documentId: string, data: unknown) {
   const result = questionResponseSchema.safeParse(data);

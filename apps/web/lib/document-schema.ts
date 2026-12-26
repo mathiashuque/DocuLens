@@ -7,12 +7,15 @@ import { z } from "zod";
  * source of truth for both the runtime check and the inferred TypeScript type.
  */
 
-export const documentStatusSchema = z.enum(["parsed", "ocr_required"]);
+export const documentStatusSchema = z.enum(["parsed", "ocr_required", "ocr_pending"]);
 export type DocumentStatus = z.infer<typeof documentStatusSchema>;
 
 export const documentPageSchema = z.object({
   page_number: z.number().int().positive(),
   text: z.string(),
+  // Where the text comes from, or why there is none. Optional so the site keeps
+  // working with an API version that does not report it yet.
+  text_status: z.enum(["embedded", "blank", "pending", "transcribed", "unread"]).optional(),
 });
 export type DocumentPage = z.infer<typeof documentPageSchema>;
 

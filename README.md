@@ -44,6 +44,24 @@ unmetered; a public deployment would apply small daily quotas per anonymous
 session (see [Anonymous public quotas](#anonymous-public-quotas)). No public
 deployment exists yet — this repository is set up to run locally.
 
+### Scanned pages
+
+With `OCR_ENABLED=true`, pages that are images instead of text are transcribed
+by a vision model (`OCR_MODEL`), four at a time, before indexing. Pages with
+their own text are never sent. Citations from transcribed pages are labeled,
+and the page number is always the physical page.
+
+- **Privacy:** page images go to OpenAI, and the uploaded PDF is stored in the
+  database until its scanned pages are finished. An unfinished PDF expires
+  after 48 hours and is deleted at the next upload that needs transcription.
+- **Failures:** a page gets two attempts, then is listed as unread. A document
+  with no readable page stays "OCR required" instead of getting made-up text.
+- **Limits:** on a public deployment, 40 scanned pages per session and 300 for
+  the whole site per day, reserved before any model call.
+- **Accuracy:** citation checks prove a quote matches the transcription, not
+  that the transcription matches the scan. Real-model accuracy is not measured
+  yet; see [`docs/evaluation.md`](docs/evaluation.md).
+
 ## Architecture at a glance
 
 ```mermaid
@@ -297,6 +315,9 @@ tier because Render's free PostgreSQL databases expire after 30 days.
    Migration `0007` enables Neon's supported `vector` extension. Render's
    pre-deploy command is unavailable on free web services, so repeat this
    explicit migration step before deploying a revision that adds migrations.
+   Migration `0009` is required by the API version that transcribes scanned
+   pages: apply it first, deploy the API and the frontend, then set
+   `OCR_ENABLED=true` on Render.
 
 ### 2. Create the Render API service
 

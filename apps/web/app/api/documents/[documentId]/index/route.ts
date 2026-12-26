@@ -51,6 +51,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
   }
   if (response.status === 404 && detail(body) === "Document not found.") return safeError(404, "not_found", "Document not found.");
   if (response.status === 409) {
+    if (detail(body) === "Document is awaiting transcription.") return safeError(409, "transcription_pending", "This document’s scanned pages are still being read.");
     if (detail(body) === "Document is not eligible for indexing.") return safeError(409, "ineligible_document", "This document is not eligible for Q&A.");
     if (detail(body) === "An existing index is incompatible with the current embedding configuration.") return safeError(409, "incompatible_index", "This document’s existing Q&A index is incompatible. Please contact the operator.");
   }

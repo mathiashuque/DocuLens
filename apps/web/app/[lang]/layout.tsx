@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SiteFooter } from "@/components/SiteFooter";
+import { ThemeScript } from "@/components/theme/ThemeScript";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locales";
 import { getSiteUrl } from "@/lib/site-config";
@@ -72,8 +75,10 @@ export default async function LangLayout({ children, params }: LangLayoutProps) 
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={lang} className="h-full antialiased">
+    // The theme script may set `data-theme` on <html> before React hydrates.
+    <html lang={lang} className="h-full antialiased" suppressHydrationWarning>
       <body className="flex h-dvh flex-col overflow-hidden bg-canvas font-sans text-ink">
+        <ThemeScript />
         <header className="shrink-0 border-b border-hairline bg-surface/90 backdrop-blur-sm">
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-3">
             <Link
@@ -95,12 +100,18 @@ export default async function LangLayout({ children, params }: LangLayoutProps) 
               </span>
               DocuLens
             </Link>
-            <Suspense fallback={null}>
-              <LanguageSwitcher locale={lang as Locale} dict={dict.navigation} />
-            </Suspense>
+            <div className="flex items-center gap-2">
+              <Suspense fallback={null}>
+                <LanguageSwitcher locale={lang as Locale} dict={dict.navigation} />
+              </Suspense>
+              <ThemeToggle label={dict.navigation.themeToggleLabel} />
+            </div>
           </div>
         </header>
-        <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto">{children}</main>
+        <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto">
+          {children}
+          <SiteFooter dict={dict.footer} />
+        </main>
       </body>
     </html>
   );

@@ -43,6 +43,7 @@ class _FakePage:
     def __init__(self, page_number: int, text: str) -> None:
         self.page_number = page_number
         self.text = text
+        self.text_status = "embedded"
 
 
 class _FakeDocument:

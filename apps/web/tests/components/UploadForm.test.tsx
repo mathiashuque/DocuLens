@@ -42,6 +42,10 @@ function indexCompletedBody() {
   return { document_id: DOCUMENT_ID, status: "completed" };
 }
 
+function transcriptionBody(status: string, finished: number, pending: number) {
+  return { document_id: DOCUMENT_ID, status, finished_pages: finished, pending_pages: pending };
+}
+
 async function uploadAndSubmit(user: ReturnType<typeof userEvent.setup>, file = pdfFile()) {
   await user.upload(screen.getByLabelText("PDF document"), file);
   await user.click(screen.getByRole("button", { name: "Upload document" }));
@@ -139,16 +143,26 @@ describe("UploadForm", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("rejects a file over 10 MB client-side without a network call", async () => {
+  it("rejects a file one byte over 4 MB client-side without a network call", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     render(<UploadForm dict={en} lang="en" />);
 
-    await user.upload(screen.getByLabelText("PDF document"), pdfFile("big.pdf", 11 * 1024 * 1024));
+    await user.upload(screen.getByLabelText("PDF document"), pdfFile("big.pdf", 4 * 1024 * 1024 + 1));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("larger than 10 MB");
+    expect(screen.getByRole("alert")).toHaveTextContent("larger than 4 MB");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts a file of exactly 4 MB", async () => {
+    const user = userEvent.setup();
+    render(<UploadForm dict={en} lang="en" />);
+
+    await user.upload(screen.getByLabelText("PDF document"), pdfFile("max.pdf", 4 * 1024 * 1024));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Upload document" })).toBeEnabled();
   });
 
   it("uploads, prepares the index, and only then navigates to the ready chat", async () => {
@@ -185,7 +199,7 @@ describe("UploadForm", () => {
     await uploadAndSubmit(user, file);
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("10 MB");
+      expect(screen.getByRole("alert")).toHaveTextContent("4 MB");
     });
     expect(screen.getByRole("button", { name: "Upload document" })).toBeEnabled();
     expect(screen.getByText(new RegExp(file.name))).toBeInTheDocument();
@@ -295,5 +309,55 @@ describe("UploadForm", () => {
     // one upload call plus two index calls; never a second upload
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock.mock.calls[0][0]).toBe("/api/documents");
+  });
+
+  it("reads scanned pages with visible progress before opening the document", async () => {
+    let finishLastBatch: (response: Response) => void = () => {};
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(201, { ...validDocumentBody(), status: "ocr_pending" }))
+      .mockResolvedValueOnce(jsonResponse(409, { error: "transcription_pending", message: "x" }))
+      .mockResolvedValueOnce(jsonResponse(200, transcriptionBody("ocr_pending", 4, 2)))
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { finishLastBatch = resolve; }))
+      .mockResolvedValueOnce(jsonResponse(201, indexCompletedBody()));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<UploadForm dict={en} lang="en" />);
+
+    await uploadAndSubmit(user);
+
+    expect(await screen.findByRole("button", { name: "Reading scanned pages… 4 of 6" })).toBeDisabled();
+    finishLastBatch(jsonResponse(200, transcriptionBody("parsed", 6, 0)));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith(`/en/documents/${DOCUMENT_ID}`));
+  });
+
+  it("offers no pointless retry when nothing in a scan could be read", async () => {
+    vi.stubGlobal("fetch", vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(201, { ...validDocumentBody(), status: "ocr_pending" }))
+      .mockResolvedValueOnce(jsonResponse(409, { error: "transcription_pending", message: "x" }))
+      .mockResolvedValueOnce(jsonResponse(200, transcriptionBody("ocr_required", 1, 0))));
+    const user = userEvent.setup();
+    render(<UploadForm dict={en} lang="en" />);
+
+    await uploadAndSubmit(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No readable text was found");
+    expect(screen.queryByRole("button", { name: "Retry preparation" })).not.toBeInTheDocument();
+    expect(pushMock).not.toHaveBeenCalled();
+  });
+
+  it("opens the document page when a scan must wait for the daily allowance", async () => {
+    vi.stubGlobal("fetch", vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(201, { ...validDocumentBody(), status: "ocr_pending" }))
+      .mockResolvedValueOnce(jsonResponse(409, { error: "transcription_pending", message: "x" }))
+      .mockResolvedValueOnce(jsonResponse(429, { error: "transcription_limit", message: "x", retry_at: null })));
+    const user = userEvent.setup();
+    render(<UploadForm dict={en} lang="en" />);
+
+    await uploadAndSubmit(user);
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith(`/en/documents/${DOCUMENT_ID}`));
   });
 });

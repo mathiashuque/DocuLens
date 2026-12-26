@@ -79,7 +79,7 @@ export function Composer({
           type="submit"
           disabled={disabled || !value.trim()}
           aria-label={dict.sendAriaLabel}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-colors hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 motion-safe:active:scale-[0.98]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-solid text-white transition-colors hover:bg-accent-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 motion-safe:active:scale-[0.98]"
         >
           <SendIcon />
         </button>
@@ -89,13 +89,13 @@ export function Composer({
           {disabled ? dict.askingLive : ""}
         </p>
         {error ? (
-          <p id={errorId} role="alert" className="text-xs font-medium text-red-700">
+          <p id={errorId} role="alert" className="text-xs font-medium text-danger-ink">
             {error}
           </p>
         ) : (
           <span />
         )}
-        <p className={`text-xs ${nearLimit ? "font-medium text-amber-700" : "text-ink-subtle"}`}>
+        <p className={`text-xs ${nearLimit ? "font-medium text-warning-ink" : "text-ink-subtle"}`}>
           {value.length}/{maxLength}
         </p>
       </div>

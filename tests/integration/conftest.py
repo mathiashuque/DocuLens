@@ -126,7 +126,7 @@ async def clean_tables(postgres_url: str) -> None:
                 "TRUNCATE TABLE document_chunks, document_indexes, "
                 "anonymous_usage_buckets, "
                 "document_analyses, document_classifications, "
-                "document_sections, document_pages, documents CASCADE"
+                "document_sections, document_pages, document_sources, documents CASCADE"
             )
         )
     await engine.dispose()

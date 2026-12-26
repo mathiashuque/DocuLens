@@ -19,7 +19,7 @@ function AssistantMark() {
 function UserBubble({ question, youAskedSr }: { question: string; youAskedSr: string }) {
   return (
     <div className="flex justify-end">
-      <p className="max-w-[85%] min-w-0 rounded-card bg-accent px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-white">
+      <p className="max-w-[85%] min-w-0 rounded-card bg-accent-solid px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-white">
         <span className="sr-only">{youAskedSr}</span>
         {question}
       </p>
@@ -39,18 +39,22 @@ function AssistantRow({ children }: { children: React.ReactNode }) {
 export function ChatMessage({ turn, dict }: { turn: Turn; dict: Dictionary["questions"] }) {
   return (
     <div className="flex flex-col gap-3">
-      <UserBubble question={turn.question} youAskedSr={dict.youAskedSr} />
+      <Reveal>
+        <UserBubble question={turn.question} youAskedSr={dict.youAskedSr} />
+      </Reveal>
 
       {turn.status === "pending" ? (
-        <AssistantRow>
-          <ThinkingIndicator dict={dict} />
-        </AssistantRow>
+        <Reveal delay={0.15}>
+          <AssistantRow>
+            <ThinkingIndicator dict={dict} />
+          </AssistantRow>
+        </Reveal>
       ) : null}
 
       {turn.status === "error" ? (
         <Reveal>
           <AssistantRow>
-            <p role="alert" className="rounded-card border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+            <p role="alert" className="rounded-card border border-danger-line bg-danger px-4 py-3 text-sm font-medium text-danger-ink">
               {turn.message}
             </p>
           </AssistantRow>
@@ -60,10 +64,10 @@ export function ChatMessage({ turn, dict }: { turn: Turn; dict: Dictionary["ques
       {turn.status === "insufficient_evidence" ? (
         <Reveal>
           <AssistantRow>
-            <div className="rounded-card border border-amber-300 bg-amber-50 px-4 py-3" role="status">
-              <p className="text-sm font-semibold text-amber-950">{dict.insufficientEvidenceTitle}</p>
-              <p className="mt-1 text-sm break-words whitespace-pre-wrap text-amber-900">{turn.result.answer}</p>
-              <p className="mt-2 text-sm text-amber-900">{dict.insufficientEvidenceHint}</p>
+            <div className="rounded-card border border-warning-line bg-warning px-4 py-3" role="status">
+              <p className="text-sm font-semibold text-warning-ink">{dict.insufficientEvidenceTitle}</p>
+              <p className="mt-1 text-sm break-words whitespace-pre-wrap text-warning-ink">{turn.result.answer}</p>
+              <p className="mt-2 text-sm text-warning-ink">{dict.insufficientEvidenceHint}</p>
             </div>
           </AssistantRow>
         </Reveal>

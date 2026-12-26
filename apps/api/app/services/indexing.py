@@ -38,6 +38,7 @@ __all__ = [
     "EmbeddingProviderUnavailableError",
     "IncompatibleIndexError",
     "IneligibleDocumentError",
+    "TranscriptionPendingError",
     "index_document",
 ]
 
@@ -48,6 +49,10 @@ class DocumentNotFoundError(Exception):
 
 class IneligibleDocumentError(Exception):
     """The document cannot be indexed (not `parsed`, or has no text)."""
+
+
+class TranscriptionPendingError(Exception):
+    """Scanned pages still await transcription; index once it has finished."""
 
 
 class IncompatibleIndexError(Exception):
@@ -69,6 +74,8 @@ def _build_provider(settings: EmbeddingSettings) -> EmbeddingProvider:
 
 
 def _check_eligibility(document: Document) -> None:
+    if document.status == "ocr_pending":
+        raise TranscriptionPendingError(str(document.id))
     if document.status != "parsed":
         raise IneligibleDocumentError(
             f"Document {document.id} is not eligible for indexing "

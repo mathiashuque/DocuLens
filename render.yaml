@@ -19,7 +19,7 @@ services:
       - key: ANONYMOUS_SESSION_SECRET
         sync: false
       - key: MAX_UPLOAD_MB
-        value: "10"
+        value: "4"
       - key: MAX_DOCUMENT_PAGES
         value: "40"
       - key: MAX_ANALYSES_PER_DAY
@@ -28,5 +28,12 @@ services:
         value: "3"
       - key: MAX_QUESTIONS_PER_DOCUMENT
         value: "10"
+      # Set to true after migration 0009 is applied to the Neon database.
+      - key: OCR_ENABLED
+        value: "false"
+      - key: MAX_OCR_PAGES_PER_DAY
+        value: "40"
+      - key: MAX_SITE_OCR_PAGES_PER_DAY
+        value: "300"
       - key: ANONYMOUS_SESSION_MAX_AGE_SECONDS
         value: "2592000"

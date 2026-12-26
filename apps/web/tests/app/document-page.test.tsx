@@ -20,6 +20,7 @@ vi.mock("@/lib/backend-client", () => ({
 
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 
 import DocumentPage from "@/app/[lang]/documents/[documentId]/page";

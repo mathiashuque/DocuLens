@@ -1,24 +1,29 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { PRIMARY_BUTTON } from "@/components/ui/button-styles";
+import { PageScan } from "@/components/motion/PageScan";
 import { Reveal, useReducedMotionSafe } from "@/components/motion/primitives";
 import { ChatMessage } from "@/components/questions/ChatMessage";
 import { Composer } from "@/components/questions/Composer";
 import { ExamplePrompts } from "@/components/questions/ExamplePrompts";
 import type { Turn } from "@/components/questions/types";
 import type { Dictionary } from "@/lib/i18n/dictionary";
+import { interpolate } from "@/lib/i18n/interpolate";
 import type { Locale } from "@/lib/i18n/locales";
 import {
   askDocumentQuestion,
   prepareQuestionAnswering,
   type QuestionFailureKind,
+  type TranscriptionProgress,
 } from "@/lib/question-actions";
 import { MAX_QUESTION_LENGTH } from "@/lib/question-schema";
 import type { DocumentStatus } from "@/lib/document-schema";
 
 type PreparationState =
-  | { status: "preparing" }
+  | { status: "preparing"; transcription?: TranscriptionProgress }
   | { status: "ready" }
   | { status: "error"; kind: QuestionFailureKind; message: string };
 
@@ -50,7 +55,8 @@ export function AskDocuLens({
   lang: Locale;
 }) {
   const t = dict.questions;
-  const eligible = documentStatus === "parsed";
+  const router = useRouter();
+  const eligible = documentStatus !== "ocr_required";
   const [preparation, setPreparation] = useState<PreparationState>({ status: "preparing" });
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -68,8 +74,13 @@ export function AskDocuLens({
     if (preparingRef.current) return;
     preparingRef.current = true;
     setPreparation({ status: "preparing" });
-    const result = await prepareQuestionAnswering(documentId, dict.errors, lang);
+    const result = await prepareQuestionAnswering(documentId, dict.errors, lang, (transcription) =>
+      setPreparation({ status: "preparing", transcription })
+    );
     preparingRef.current = false;
+    // The page was rendered before its scans were read: reload its status and
+    // the lists of transcribed and unread pages.
+    if (documentStatus === "ocr_pending") router.refresh();
     setPreparation(result.ok ? { status: "ready" } : { status: "error", kind: result.kind, message: result.message });
   }
 
@@ -150,17 +161,20 @@ export function AskDocuLens({
       {preparation.status !== "ready" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
           {preparation.status === "preparing" ? (
-            <p role="status" className="text-sm text-ink-muted">{t.preparing}</p>
+            <>
+              <PageScan />
+              <p role="status" className="text-sm text-ink-muted">{preparation.transcription ? interpolate(dict.upload.transcribing, preparation.transcription) : t.preparing}</p>
+            </>
           ) : null}
           {preparation.status === "error" ? (
             <Reveal>
               <div className="flex flex-col items-center gap-3">
-                <p role="alert" className="text-sm font-medium text-red-700">{preparation.message}</p>
+                <p role="alert" className="text-sm font-medium text-danger-ink">{preparation.message}</p>
                 {canRetryPreparation(preparation.kind) ? (
                   <button
                     type="button"
                     onClick={prepare}
-                    className="inline-flex w-fit items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:active:scale-[0.98]"
+                    className={PRIMARY_BUTTON}
                   >
                     {t.retryPreparation}
                   </button>
@@ -199,7 +213,7 @@ export function AskDocuLens({
           </div>
 
           {showJumpToLatest ? (
-            <div className="flex justify-center pb-2">
+            <Reveal className="flex justify-center pb-2">
               <button
                 type="button"
                 onClick={jumpToLatest}
@@ -207,7 +221,7 @@ export function AskDocuLens({
               >
                 {t.jumpToLatest}
               </button>
-            </div>
+            </Reveal>
           ) : null}
 
           <div className="shrink-0 pt-2">

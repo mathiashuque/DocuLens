@@ -39,8 +39,8 @@ export function CuratedDemoQuestions({
   return (
     <section aria-label={dict.demoQuestionsAriaLabel} className="flex flex-col gap-5 px-1 py-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-chip bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-900">
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+        <span className="inline-flex items-center gap-1.5 rounded-chip bg-info px-2.5 py-1 text-xs font-medium text-info-ink">
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
           {dict.demoBadge}
         </span>
         <p className="text-xs text-ink-subtle">{dict.demoHint}</p>
@@ -64,7 +64,7 @@ export function CuratedDemoQuestions({
       {selected ? (
         <Reveal>
           <div className="flex flex-col gap-3">
-            <div className="ml-auto max-w-[85%] rounded-card bg-accent px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-white">
+            <div className="ml-auto max-w-[85%] rounded-card bg-accent-solid px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-white">
               <span className="sr-only">{dict.exampleQuestionSr}</span>
               {selected.question}
             </div>
@@ -72,9 +72,9 @@ export function CuratedDemoQuestions({
               <AssistantMark />
               <div className="min-w-0 flex-1">
                 {selected.status === "insufficient_evidence" ? (
-                  <div className="rounded-card border border-amber-300 bg-amber-50 px-4 py-3">
-                    <p className="text-sm font-semibold text-amber-950">{dict.insufficientEvidenceTitle}</p>
-                    <p className="mt-1 text-sm break-words whitespace-pre-wrap text-amber-900">{selected.answer}</p>
+                  <div className="rounded-card border border-warning-line bg-warning px-4 py-3">
+                    <p className="text-sm font-semibold text-warning-ink">{dict.insufficientEvidenceTitle}</p>
+                    <p className="mt-1 text-sm break-words whitespace-pre-wrap text-warning-ink">{selected.answer}</p>
                   </div>
                 ) : (
                   <div className="max-w-full">
