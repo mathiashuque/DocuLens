@@ -6,7 +6,7 @@ services:
     ports:
       - "${API_HOST_PORT:-8000}:8000"
     environment:
-      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-4}
       MAX_DOCUMENT_PAGES: ${MAX_DOCUMENT_PAGES:-40}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       CLASSIFICATION_MODEL: ${CLASSIFICATION_MODEL:-gpt-4o-mini}

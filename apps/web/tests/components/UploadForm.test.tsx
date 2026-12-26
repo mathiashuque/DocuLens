@@ -139,16 +139,26 @@ describe("UploadForm", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("rejects a file over 10 MB client-side without a network call", async () => {
+  it("rejects a file one byte over 4 MB client-side without a network call", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     render(<UploadForm dict={en} lang="en" />);
 
-    await user.upload(screen.getByLabelText("PDF document"), pdfFile("big.pdf", 11 * 1024 * 1024));
+    await user.upload(screen.getByLabelText("PDF document"), pdfFile("big.pdf", 4 * 1024 * 1024 + 1));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("larger than 10 MB");
+    expect(screen.getByRole("alert")).toHaveTextContent("larger than 4 MB");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts a file of exactly 4 MB", async () => {
+    const user = userEvent.setup();
+    render(<UploadForm dict={en} lang="en" />);
+
+    await user.upload(screen.getByLabelText("PDF document"), pdfFile("max.pdf", 4 * 1024 * 1024));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Upload document" })).toBeEnabled();
   });
 
   it("uploads, prepares the index, and only then navigates to the ready chat", async () => {
@@ -185,7 +195,7 @@ describe("UploadForm", () => {
     await uploadAndSubmit(user, file);
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("10 MB");
+      expect(screen.getByRole("alert")).toHaveTextContent("4 MB");
     });
     expect(screen.getByRole("button", { name: "Upload document" })).toBeEnabled();
     expect(screen.getByText(new RegExp(file.name))).toBeInTheDocument();

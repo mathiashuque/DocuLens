@@ -102,6 +102,28 @@ def test_upload_size_limit_is_enforced(client: TestClient) -> None:
     assert response.status_code == 413
 
 
+@pytest.mark.parametrize(
+    ("size", "expected_status"),
+    [(4 * 1024 * 1024, 422), (4 * 1024 * 1024 + 1, 413)],
+)
+def test_default_upload_limit_is_four_megabytes(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    size: int,
+    expected_status: int,
+) -> None:
+    # At the limit the junk body reaches the parser (422); above it, it does not.
+    monkeypatch.delenv("MAX_UPLOAD_MB", raising=False)
+
+    body = b"%PDF-" + b"0" * (size - 5)
+    response = client.post(
+        ENDPOINT,
+        files={"file": ("example.pdf", body, "application/pdf")},
+    )
+
+    assert response.status_code == expected_status
+
+
 def test_page_count_limit_is_enforced(client: TestClient) -> None:
     app.dependency_overrides[load_upload_settings] = lambda: UploadSettings(
         max_upload_mb=10, max_document_pages=1
