@@ -24,8 +24,7 @@ COPY agent agent
 COPY ingestion ingestion
 COPY retrieval retrieval
 
-# Migration config/history. Not run at container start; see README for the
-# explicit `alembic ... upgrade head` command used for local dev/CI/deploy.
+# Migration config/history, applied at container start by CMD below.
 COPY apps/api/alembic.ini apps/api/alembic.ini
 COPY apps/api/migrations apps/api/migrations
 
@@ -36,4 +35,6 @@ USER appuser
 EXPOSE 8000
 
 # Render supplies PORT at runtime; local Docker keeps the existing 8000 default.
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Migrations run first because Render's free plan has no pre-deploy command.
+# If they fail the server does not start, and Render keeps the previous deploy.
+CMD ["sh", "-c", "alembic -c apps/api/alembic.ini upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

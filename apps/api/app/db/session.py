@@ -29,6 +29,8 @@ def get_engine() -> AsyncEngine:
             pool_size=5,
             max_overflow=5,
             pool_pre_ping=True,
+            # Errors are logged, and statement parameters hold document text.
+            hide_parameters=True,
         )
     return _engine
 

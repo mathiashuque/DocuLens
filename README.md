@@ -177,11 +177,9 @@ implemented yet.
    docker compose logs -f api
    ```
 
-4. Apply database migrations (not run automatically at container start):
-
-   ```sh
-   docker compose exec api alembic -c apps/api/alembic.ini upgrade head
-   ```
+4. Database migrations are applied automatically when the API container
+   starts. After adding a migration, rebuild with
+   `docker compose up -d --build`.
 
 5. Call the health endpoint from the host (default port `8000`, or whatever
    `API_HOST_PORT` is set to in `.env`):
@@ -208,8 +206,7 @@ docker compose down
 ```
 
 Data persists in the named volume `doculens_pgdata` and is restored the next
-time you run `docker compose up -d` (migrations do not need to be reapplied
-unless the schema changed).
+time you run `docker compose up -d`.
 
 To intentionally delete the local database and start from empty data, remove
 the volume as well (destructive — this cannot be undone):
@@ -288,36 +285,18 @@ builds the root [`Dockerfile`](Dockerfile), exposes the FastAPI service, and
 checks `/health`. The database is kept separately on Neon's permanent free
 tier because Render's free PostgreSQL databases expire after 30 days.
 
-### 1. Create and migrate the Neon database
+### 1. Create the Neon database
 
 1. Create a Neon project and copy its connection string. Keep
    `sslmode=require`; the application converts the standard PostgreSQL URL to
    the async driver format it needs. Do not commit the URL.
-2. Build the same API image that Render will run:
-
-   ```sh
-   docker build -t doculens-api .
-   ```
-
-3. Put the Neon URL in a temporary shell variable without adding it to shell
-   history, then apply all migrations:
-
-   ```sh
-   read -r -s DOCULENS_NEON_DATABASE_URL
-   docker run --rm \
-     -e DATABASE_URL="$DOCULENS_NEON_DATABASE_URL" \
-     doculens-api \
-     alembic -c apps/api/alembic.ini upgrade head
-   unset DOCULENS_NEON_DATABASE_URL
-   ```
-
-   Paste the connection string at the silent `read` prompt and press Enter.
-   Migration `0007` enables Neon's supported `vector` extension. Render's
-   pre-deploy command is unavailable on free web services, so repeat this
-   explicit migration step before deploying a revision that adds migrations.
-   Migration `0009` is required by the API version that transcribes scanned
-   pages: apply it first, deploy the API and the frontend, then set
-   `OCR_ENABLED=true` on Render.
+2. No manual migration step is needed. The API container runs
+   `alembic upgrade head` before starting the server, including migration
+   `0007`, which enables Neon's supported `vector` extension. If a migration
+   fails, the server does not start and Render keeps the previous deploy; the
+   error is in the deploy log. Keep migrations compatible with the previous
+   API version, which keeps serving while the new one starts. Leave
+   `OCR_ENABLED=false` until you want scanned pages transcribed.
 
 ### 2. Create the Render API service
 
