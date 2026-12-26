@@ -44,6 +44,12 @@ async def complete_structured(
     except ImportError as exc:  # pragma: no cover - dependency always installed
         raise ProviderUnavailableError("Provider dependency is unavailable.") from exc
 
+    options = dict(request_options or {})
+    # Luna reasons at `medium` unless told otherwise, and reasoning tokens count
+    # against `max_output_tokens`. These are short extraction tasks.
+    if request_options is None and "-luna" in model:
+        options["reasoning"] = {"effort": "none"}
+
     started = time.monotonic()
     try:
         response = await asyncio.to_thread(
@@ -55,7 +61,7 @@ async def complete_structured(
             ],
             text_format=output_type,
             max_output_tokens=max_output_tokens,
-            **(request_options or {}),
+            **options,
         )
     except ValidationError as exc:
         # The SDK parses eagerly, so truncated or malformed JSON surfaces here.
