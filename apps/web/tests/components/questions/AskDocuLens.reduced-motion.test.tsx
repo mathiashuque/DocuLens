@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 import { AskDocuLens } from "@/components/questions/AskDocuLens";
 import en from "@/lib/i18n/dictionaries/en";
 import { mockPrefersReducedMotion } from "../../test-utils/reduced-motion";

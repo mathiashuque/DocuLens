@@ -75,7 +75,12 @@ async def ask_question_route(
         ) from exc
 
     citations = [
-        CitationResponse(chunk_id=c.chunk_id, page=c.page, evidence=c.evidence)
+        CitationResponse(
+            chunk_id=c.chunk_id,
+            page=c.page,
+            evidence=c.evidence,
+            transcribed=c.transcribed,
+        )
         for c in result.citations
     ]
     if isinstance(result, AnsweredResult):

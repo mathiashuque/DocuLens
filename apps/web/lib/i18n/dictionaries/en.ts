@@ -48,6 +48,7 @@ const en: Dictionary = {
     uploadButton: "Upload document",
     uploading: "Uploading…",
     preparing: "Preparing…",
+    transcribing: "Reading scanned pages… {finished} of {total}",
     fileInputAriaLabel: "PDF document",
     liveUploading: "Uploading document.",
     livePreparing: "Preparing document for questions.",
@@ -84,11 +85,15 @@ const en: Dictionary = {
     precomputedDemoTitle: "Precomputed demo",
     precomputedDemoBody: "This synthetic document was curated in advance. Loading it does not call an AI provider.",
     ocrRequiredBody:
-      "No usable text could be extracted from this document. It may be a scanned image, and OCR is not yet supported, so it cannot be used for Q&A.",
+      "No usable text could be read from this document, so it cannot be used for Q&A. It may be a scan that could not be transcribed.",
+    transcribedPages:
+      "Scanned pages read by automatic transcription: {pages}. Transcriptions can contain errors, so check important quotes against the original.",
+    unreadPages: "Pages where no text could be read, so answers don't cover them: {pages}.",
   },
   status: {
     parsed: "Parsed",
     ocr_required: "OCR required",
+    ocr_pending: "Reading scans",
   },
   notFound: {
     heading: "Page not found",
@@ -124,6 +129,9 @@ const en: Dictionary = {
     citationLabel: "Citation {index}",
     evidenceCitationsAriaLabel: "Answer citations",
     evidencePageLabel: "Page {page}",
+    transcribedLabel: "automatic transcription",
+    transcribedNotice:
+      "Quotes marked “automatic transcription” were read from a scanned page and may contain errors. Check them against the original.",
     exampleQuestionSr: "Example question: ",
     demoQuestionsAriaLabel: "Precomputed demo questions",
     demoBadge: "Precomputed demo",
@@ -136,6 +144,10 @@ const en: Dictionary = {
     invalidQuestion: "Enter a question within the allowed length.",
     validQuestionRetry: "Enter a valid question and try again.",
     qaUnavailable: "The Q&A service is currently unavailable. Try again shortly.",
+    transcriptionFailed: "The scanned pages could not be read right now. Try again: pages already read are kept.",
+    transcriptionLimit:
+      "Today's allowance for reading scanned pages can't cover this document. Keep this page's address and come back within 48 hours.",
+    noReadableText: "No readable text was found in this document, so it can't be used for Q&A.",
     resetSuffix: " It resets {time}.",
   },
   metadata: {

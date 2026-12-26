@@ -6,7 +6,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ingestion.models import PageTextStatus
+
 ParseStatus = Literal["parsed", "ocr_required"]
+DocumentStatus = Literal["parsed", "ocr_required", "ocr_pending"]
 
 
 class DemoCitationResponse(BaseModel):
@@ -28,6 +31,7 @@ class DocumentPageResponse(BaseModel):
 
     page_number: int
     text: str
+    text_status: PageTextStatus
 
 
 class ParseDocumentResponse(BaseModel):
@@ -58,7 +62,7 @@ class DocumentResponse(BaseModel):
     id: uuid.UUID
     filename: str
     content_hash: str
-    status: ParseStatus
+    status: DocumentStatus
     page_count: int
     created_at: datetime
     pages: list[DocumentPageResponse]

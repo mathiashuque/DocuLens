@@ -16,12 +16,13 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import { formatBytes } from "@/lib/format";
 import { ACCEPTED_CONTENT_TYPE, MAX_UPLOAD_BYTES, uploadDocument } from "@/lib/upload";
-import { prepareQuestionAnswering } from "@/lib/question-actions";
+import { interpolate } from "@/lib/i18n/interpolate";
+import { prepareQuestionAnswering, type TranscriptionProgress } from "@/lib/question-actions";
 
 type FormState =
   | { status: "idle" }
   | { status: "uploading" }
-  | { status: "preparing"; documentId: string }
+  | { status: "preparing"; documentId: string; transcription?: TranscriptionProgress }
   | { status: "error"; message: string; retryDocumentId?: string };
 
 function FileIcon() {
@@ -43,6 +44,9 @@ export function UploadForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const errorId = useId();
   const inputId = useId();
+
+  const transcription = state.status === "preparing" ? state.transcription : undefined;
+  const preparingText = transcription ? interpolate(t.transcribing, transcription) : t.preparing;
 
   const busy = state.status === "uploading" || state.status === "preparing";
 
@@ -93,15 +97,19 @@ export function UploadForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
 
   async function prepareAndEnter(documentId: string) {
     setState({ status: "preparing", documentId });
-    const result = await prepareQuestionAnswering(documentId, dict.errors, lang);
-    if (result.ok) {
+    const result = await prepareQuestionAnswering(documentId, dict.errors, lang, (transcription) =>
+      setState({ status: "preparing", documentId, transcription })
+    );
+    // A scan waiting for tomorrow's allowance needs an address to return to;
+    // the document page shows the same explanation.
+    if (result.ok || result.kind === "transcription_limit") {
       router.push(`/${lang}/documents/${documentId}`);
       return;
     }
     setState({
       status: "error",
       message: result.message,
-      retryDocumentId: documentId,
+      retryDocumentId: result.kind === "ineligible_document" ? undefined : documentId,
     });
   }
 
@@ -191,12 +199,12 @@ export function UploadForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
         disabled={!file || busy}
         className="inline-flex w-fit items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-[0.98]"
       >
-        {state.status === "uploading" ? t.uploading : state.status === "preparing" ? t.preparing : t.uploadButton}
+        {state.status === "uploading" ? t.uploading : state.status === "preparing" ? preparingText : t.uploadButton}
       </button>
 
       <p aria-live="polite" className="sr-only">
         {state.status === "uploading" ? t.liveUploading : ""}
-        {state.status === "preparing" ? t.livePreparing : ""}
+        {state.status === "preparing" ? (transcription ? preparingText : t.livePreparing) : ""}
       </p>
 
       {state.status === "error" ? (

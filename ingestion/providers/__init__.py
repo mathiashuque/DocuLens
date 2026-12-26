@@ -1,0 +1,1 @@
+"""Concrete page-transcription adapters."""

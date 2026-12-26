@@ -44,6 +44,8 @@ export type Dictionary = {
     uploadButton: string;
     uploading: string;
     preparing: string;
+    /** `{finished}`, `{total}` */
+    transcribing: string;
     fileInputAriaLabel: string;
     liveUploading: string;
     livePreparing: string;
@@ -78,8 +80,12 @@ export type Dictionary = {
     precomputedDemoTitle: string;
     precomputedDemoBody: string;
     ocrRequiredBody: string;
+    /** `{pages}` */
+    transcribedPages: string;
+    /** `{pages}` */
+    unreadPages: string;
   };
-  status: Record<"parsed" | "ocr_required", string>;
+  status: Record<"parsed" | "ocr_required" | "ocr_pending", string>;
   notFound: {
     heading: string;
     body: string;
@@ -111,6 +117,8 @@ export type Dictionary = {
     evidenceCitationsAriaLabel: string;
     /** `{page}` */
     evidencePageLabel: string;
+    transcribedLabel: string;
+    transcribedNotice: string;
     exampleQuestionSr: string;
     demoQuestionsAriaLabel: string;
     demoBadge: string;
@@ -123,6 +131,9 @@ export type Dictionary = {
     invalidQuestion: string;
     validQuestionRetry: string;
     qaUnavailable: string;
+    transcriptionFailed: string;
+    transcriptionLimit: string;
+    noReadableText: string;
     /** `{time}` */
     resetSuffix: string;
   };

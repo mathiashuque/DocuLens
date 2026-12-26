@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { DocumentHeader } from "@/components/DocumentHeader";
 import en from "@/lib/i18n/dictionaries/en";
+import es from "@/lib/i18n/dictionaries/es";
 import type { Document } from "@/lib/document-schema";
 
 function baseDocument(overrides: Partial<Document> = {}): Document {
@@ -50,5 +51,25 @@ describe("DocumentHeader", () => {
     render(<DocumentHeader document={baseDocument()} dict={en} />);
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("lists transcribed and unread pages, and stays quiet about ordinary ones", () => {
+    const pages: Document["pages"] = [
+      { page_number: 1, text: "a", text_status: "embedded" },
+      { page_number: 2, text: "b", text_status: "transcribed" },
+      { page_number: 3, text: "c", text_status: "transcribed" },
+      { page_number: 4, text: "", text_status: "blank" },
+      { page_number: 5, text: "", text_status: "unread" },
+    ];
+    const { rerender } = render(<DocumentHeader document={baseDocument({ pages })} dict={en} />);
+    expect(screen.getByText(/automatic transcription: 2–3\./)).toBeInTheDocument();
+    expect(screen.getByText(/no text could be read.*: 5\./)).toBeInTheDocument();
+
+    rerender(<DocumentHeader document={baseDocument({ pages })} dict={es} />);
+    expect(screen.getByText(/transcripción automática: 2–3\./)).toBeInTheDocument();
+    expect(screen.getByText(/no se pudo leer texto.*: 5\./)).toBeInTheDocument();
+
+    rerender(<DocumentHeader document={baseDocument({ pages: [pages[0], pages[3]] })} dict={en} />);
+    expect(screen.queryByText(/transcription/)).not.toBeInTheDocument();
   });
 });

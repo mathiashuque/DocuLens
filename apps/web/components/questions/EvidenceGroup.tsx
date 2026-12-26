@@ -28,11 +28,15 @@ export function EvidenceGroup({
           <StaggerItem as="li" key={citation.chunk_id} className="list-none">
             <p className="text-xs font-medium text-ink-subtle">
               {interpolate(dict.citationLabel, { index: index + 1 })}
+              {citation.transcribed ? ` · ${dict.transcribedLabel}` : null}
             </p>
             <EvidenceQuote page={citation.page} quote={citation.evidence} pageLabel={dict.evidencePageLabel} />
           </StaggerItem>
         ))}
       </StaggerGroup>
+      {citations.some((citation) => citation.transcribed) ? (
+        <p className="text-xs text-ink-subtle">{dict.transcribedNotice}</p>
+      ) : null}
     </div>
   );
 }

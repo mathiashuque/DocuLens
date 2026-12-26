@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Reveal, useReducedMotionSafe } from "@/components/motion/primitives";
@@ -8,17 +9,19 @@ import { Composer } from "@/components/questions/Composer";
 import { ExamplePrompts } from "@/components/questions/ExamplePrompts";
 import type { Turn } from "@/components/questions/types";
 import type { Dictionary } from "@/lib/i18n/dictionary";
+import { interpolate } from "@/lib/i18n/interpolate";
 import type { Locale } from "@/lib/i18n/locales";
 import {
   askDocumentQuestion,
   prepareQuestionAnswering,
   type QuestionFailureKind,
+  type TranscriptionProgress,
 } from "@/lib/question-actions";
 import { MAX_QUESTION_LENGTH } from "@/lib/question-schema";
 import type { DocumentStatus } from "@/lib/document-schema";
 
 type PreparationState =
-  | { status: "preparing" }
+  | { status: "preparing"; transcription?: TranscriptionProgress }
   | { status: "ready" }
   | { status: "error"; kind: QuestionFailureKind; message: string };
 
@@ -50,7 +53,8 @@ export function AskDocuLens({
   lang: Locale;
 }) {
   const t = dict.questions;
-  const eligible = documentStatus === "parsed";
+  const router = useRouter();
+  const eligible = documentStatus !== "ocr_required";
   const [preparation, setPreparation] = useState<PreparationState>({ status: "preparing" });
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -68,8 +72,13 @@ export function AskDocuLens({
     if (preparingRef.current) return;
     preparingRef.current = true;
     setPreparation({ status: "preparing" });
-    const result = await prepareQuestionAnswering(documentId, dict.errors, lang);
+    const result = await prepareQuestionAnswering(documentId, dict.errors, lang, (transcription) =>
+      setPreparation({ status: "preparing", transcription })
+    );
     preparingRef.current = false;
+    // The page was rendered before its scans were read: reload its status and
+    // the lists of transcribed and unread pages.
+    if (documentStatus === "ocr_pending") router.refresh();
     setPreparation(result.ok ? { status: "ready" } : { status: "error", kind: result.kind, message: result.message });
   }
 
@@ -150,7 +159,7 @@ export function AskDocuLens({
       {preparation.status !== "ready" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
           {preparation.status === "preparing" ? (
-            <p role="status" className="text-sm text-ink-muted">{t.preparing}</p>
+            <p role="status" className="text-sm text-ink-muted">{preparation.transcription ? interpolate(dict.upload.transcribing, preparation.transcription) : t.preparing}</p>
           ) : null}
           {preparation.status === "error" ? (
             <Reveal>

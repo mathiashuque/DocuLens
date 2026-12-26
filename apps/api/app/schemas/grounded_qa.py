@@ -22,6 +22,7 @@ class CitationResponse(BaseModel):
     chunk_id: uuid.UUID
     page: int
     evidence: str
+    transcribed: bool
 
 
 class AnsweredResponse(BaseModel):
