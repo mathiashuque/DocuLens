@@ -19,7 +19,7 @@ services:
       - key: ANONYMOUS_SESSION_SECRET
         sync: false
       - key: MAX_UPLOAD_MB
-        value: "10"
+        value: "4"
       - key: MAX_DOCUMENT_PAGES
         value: "40"
       - key: MAX_ANALYSES_PER_DAY

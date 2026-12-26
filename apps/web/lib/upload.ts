@@ -1,7 +1,9 @@
 import type { Dictionary } from "./i18n/dictionary";
 import { parseDocument, type Document } from "./document-schema";
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+// Uploads pass through a Vercel function, which rejects request bodies over
+// 4.5 MB. This leaves room for the multipart envelope.
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 export const ACCEPTED_CONTENT_TYPE = "application/pdf";
 
 export type UploadResult =
@@ -44,6 +46,11 @@ export async function uploadDocument(
     return { ok: false, message: dict.errorNetwork };
   }
 
+  // Checked before parsing: a platform-level 413 need not have a JSON body.
+  if (response.status === 413) {
+    return { ok: false, message: dict.errorTooLargeServer };
+  }
+
   const text = await response.text();
   let body: unknown;
   try {
@@ -60,9 +67,6 @@ export async function uploadDocument(
     return { ok: true, document: result.data };
   }
 
-  if (response.status === 413) {
-    return { ok: false, message: dict.errorTooLargeServer };
-  }
   if (response.status === 415) {
     return { ok: false, message: dict.errorUnsupportedType };
   }

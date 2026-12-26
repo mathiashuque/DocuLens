@@ -65,7 +65,7 @@ def load_anonymous_quota_settings() -> AnonymousQuotaSettings:
 
 @dataclass(frozen=True)
 class UploadSettings:
-    max_upload_mb: int = 10
+    max_upload_mb: int = 4
     max_document_pages: int = 40
 
     @property
@@ -75,7 +75,7 @@ class UploadSettings:
 
 def load_upload_settings() -> UploadSettings:
     return UploadSettings(
-        max_upload_mb=_positive_int("MAX_UPLOAD_MB", 10),
+        max_upload_mb=_positive_int("MAX_UPLOAD_MB", 4),
         max_document_pages=_positive_int("MAX_DOCUMENT_PAGES", 40),
     )
 
