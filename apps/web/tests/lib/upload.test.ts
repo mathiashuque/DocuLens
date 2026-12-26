@@ -66,8 +66,21 @@ describe("uploadDocument", () => {
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.message).toMatch(/10 MB/);
+      expect(result.message).toMatch(/4 MB/);
     }
+  });
+
+  it("keeps the size message when the 413 body is not JSON", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response("Request Entity Too Large\n\nFUNCTION_PAYLOAD_TOO_LARGE\n", { status: 413 })
+      )
+    );
+
+    const result = await uploadDocument(file, en.upload);
+
+    expect(result).toEqual({ ok: false, message: en.upload.errorTooLargeServer });
   });
 
   it("maps 415 to a friendly type message", async () => {

@@ -32,6 +32,17 @@ export function formatPageRange(
     : interpolate(format.pageRange, { start: pageStart, end: pageEnd });
 }
 
+/** Compact, locale-neutral page list from ascending numbers: `1–3, 7`. */
+export function formatPageList(pages: readonly number[]): string {
+  const ranges: [number, number][] = [];
+  for (const page of pages) {
+    const last = ranges.at(-1);
+    if (last && page === last[1] + 1) last[1] = page;
+    else ranges.push([page, page]);
+  }
+  return ranges.map(([start, end]) => (start === end ? `${start}` : `${start}–${end}`)).join(", ");
+}
+
 export function formatDateTime(iso: string, locale: Locale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {

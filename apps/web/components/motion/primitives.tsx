@@ -11,6 +11,11 @@ import type { ReactNode } from "react";
  * of these wrap content that is added, never content that is swapped in
  * place, so there is no interval where old and new content coexist for a
  * test (or a screen reader) to observe.
+ *
+ * The server can't know a visitor's reduced-motion preference, so it renders
+ * the entrance's first frame. Under reduced motion the client's style differs
+ * and Motion corrects it on mount; `suppressHydrationWarning` marks that
+ * difference as expected.
  */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -37,6 +42,7 @@ export function Reveal({
 
   return (
     <motion.div
+      suppressHydrationWarning
       className={className}
       initial={reduceMotion ? false : { opacity: 0, y: REVEAL_DISTANCE }}
       animate={{ opacity: 1, y: 0 }}
@@ -102,7 +108,7 @@ export function StaggerItem({
       };
 
   return (
-    <Item className={className} variants={itemVariants}>
+    <Item suppressHydrationWarning className={className} variants={itemVariants}>
       {children}
     </Item>
   );

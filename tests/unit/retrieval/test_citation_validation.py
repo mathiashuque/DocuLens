@@ -289,3 +289,35 @@ def test_duplicate_citations_are_normalized_without_losing_distinct_evidence() -
     )
     assert result.valid
     assert len(result.citations) == 2
+
+
+def test_transcribed_page_labels_the_citation_without_relaxing_validation() -> None:
+    chunk_id = uuid.uuid4()
+    item = EvidenceContextItem(
+        chunk_id=chunk_id,
+        chunk_index=0,
+        text="Digital words. Scanned words.",
+        page_start=1,
+        page_end=2,
+        section_title=None,
+        section_path=[],
+    )
+
+    def validate(*quotes: tuple[int, str]):
+        return validate_candidate(
+            GroundedAnswerCandidate(
+                status="answered",
+                answer="Answer.",
+                citations=[
+                    CitationCandidate(chunk_id=str(chunk_id), page=page, evidence=quote)
+                    for page, quote in quotes
+                ],
+            ),
+            context_items=[item],
+            document_pages={1: "Digital words.", 2: "Scanned words."},
+            transcribed_pages=frozenset({2}),
+        )
+
+    result = validate((1, "Digital words."), (2, "Scanned words."))
+    assert [c.transcribed for c in result.citations] == [False, True]
+    assert not validate((2, "Scammed words.")).valid

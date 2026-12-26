@@ -6,7 +6,9 @@ capability's provider class still owns lazy client construction so tests can
 inject a fake client via that provider's own `_client` attribute.
 """
 
+import asyncio
 import time
+from collections.abc import Mapping, Sequence
 from typing import TypeVar
 
 from pydantic import BaseModel, ValidationError
@@ -25,11 +27,18 @@ async def complete_structured(
     *,
     model: str,
     system_instruction: str,
-    user_content: str,
+    user_content: str | Sequence[Mapping[str, object]],
     output_type: type[T],
     max_output_tokens: int,
     provider_name: str = "openai",
+    request_options: Mapping[str, object] | None = None,
 ) -> tuple[T, ProviderMetadata]:
+    """Run one structured call.
+
+    `user_content` is plain text or Responses-API content parts (for images).
+    `request_options` adds capability-specific request fields. The synchronous
+    SDK call runs in a worker thread so it never blocks the event loop.
+    """
     try:
         from openai import APIError, APIStatusError, APITimeoutError
     except ImportError as exc:  # pragma: no cover - dependency always installed
@@ -37,7 +46,8 @@ async def complete_structured(
 
     started = time.monotonic()
     try:
-        response = client.responses.parse(  # type: ignore[attr-defined]
+        response = await asyncio.to_thread(
+            client.responses.parse,  # type: ignore[attr-defined]
             model=model,
             input=[
                 {"role": "system", "content": system_instruction},
@@ -45,7 +55,13 @@ async def complete_structured(
             ],
             text_format=output_type,
             max_output_tokens=max_output_tokens,
+            **(request_options or {}),
         )
+    except ValidationError as exc:
+        # The SDK parses eagerly, so truncated or malformed JSON surfaces here.
+        raise ProviderRequestError(
+            "Provider returned an invalid structured result.", retryable=True
+        ) from exc
     except APITimeoutError as exc:
         raise ProviderRequestError(
             "Provider request timed out.", retryable=True
@@ -61,6 +77,10 @@ async def complete_structured(
         raise ProviderRequestError("Provider request failed.", retryable=True) from exc
 
     latency_ms = int((time.monotonic() - started) * 1000)
+    if response.status == "incomplete":
+        raise ProviderRequestError(
+            "Provider returned an incomplete result.", retryable=True
+        )
     candidate = response.output_parsed
     if candidate is None:
         raise ProviderRequestError(

@@ -17,7 +17,12 @@ def test_answered_response_serializes_with_status_and_citations() -> None:
         question="Does it renew?",
         answer="Yes, automatically.",
         citations=[
-            CitationResponse(chunk_id=chunk_id, page=1, evidence="renews automatically")
+            CitationResponse(
+                chunk_id=chunk_id,
+                page=1,
+                evidence="renews automatically",
+                transcribed=False,
+            )
         ],
     )
     data = response.model_dump(mode="json")

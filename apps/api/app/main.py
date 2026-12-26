@@ -15,6 +15,7 @@ from app.api.documents import router as documents_router
 from app.api.health import router as health_router
 from app.api.questions import router as questions_router
 from app.api.retrieval import router as retrieval_router
+from app.api.transcription import router as transcription_router
 from app.api.usage import router as usage_router
 from app.db.session import dispose_engine
 from app.services.quota import QuotaExceededError
@@ -56,6 +57,7 @@ app.include_router(health_router)
 app.include_router(documents_router)
 app.include_router(demos_router)
 app.include_router(classification_router)
+app.include_router(transcription_router)
 app.include_router(retrieval_router)
 app.include_router(questions_router)
 app.include_router(usage_router)

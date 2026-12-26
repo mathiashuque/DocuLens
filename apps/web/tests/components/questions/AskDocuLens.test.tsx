@@ -2,6 +2,10 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const refreshMock = vi.fn();
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refreshMock }) }));
+
 import { AskDocuLens } from "@/components/questions/AskDocuLens";
 import en from "@/lib/i18n/dictionaries/en";
 
@@ -232,5 +236,18 @@ describe("AskDocuLens", () => {
     await user.click(jumpButton);
     expect(scrollIntoView).toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: /Jump to latest/ })).not.toBeInTheDocument();
+  });
+
+  it("resumes reading scans on a refreshed page, then reloads the document details", async () => {
+    refreshMock.mockClear();
+    vi.stubGlobal("fetch", vi
+      .fn()
+      .mockResolvedValueOnce(json(409, { error: "transcription_pending", message: "x" }))
+      .mockResolvedValueOnce(json(200, { document_id: DOCUMENT_ID, status: "parsed", finished_pages: 2, pending_pages: 0 }))
+      .mockResolvedValueOnce(json(201, { document_id: DOCUMENT_ID, status: "completed" })));
+    render(<AskDocuLens documentId={DOCUMENT_ID} documentStatus="ocr_pending" documentPageNumbers={[1, 2]} dict={en} lang="en" />);
+
+    await screen.findByLabelText("Ask anything about this document");
+    expect(refreshMock).toHaveBeenCalledTimes(1);
   });
 });

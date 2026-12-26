@@ -83,7 +83,11 @@ async def parse_document(
         status=parsed.status,
         page_count=parsed.page_count,
         pages=[
-            DocumentPageResponse(page_number=page.page_number, text=page.text)
+            DocumentPageResponse(
+                page_number=page.page_number,
+                text=page.text,
+                text_status=page.text_status,
+            )
             for page in parsed.pages
         ],
     )

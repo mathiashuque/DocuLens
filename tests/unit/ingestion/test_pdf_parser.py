@@ -9,6 +9,7 @@ from ingestion.errors import (
     PageLimitExceededError,
 )
 from ingestion.pdf_parser import has_pdf_signature, parse_pdf
+from tests.support.scanned_pdf import build_pdf
 
 
 def _build_pdf(pages_text: list[str]) -> bytes:
@@ -91,3 +92,68 @@ def test_page_limit_is_enforced() -> None:
 def test_has_pdf_signature() -> None:
     assert has_pdf_signature(b"%PDF-1.4 rest")
     assert not has_pdf_signature(b"not a pdf")
+
+
+def _statuses(data: bytes) -> list[str]:
+    return [page.text_status for page in parse_pdf(data, max_pages=40).pages]
+
+
+def test_pages_are_labeled_by_where_their_text_can_come_from() -> None:
+    data = build_pdf(
+        [
+            ("text", "Digital page."),
+            ("scan", "Scanned page."),
+            ("blank", ""),
+            ("stamped_scan", "Scanned page with a footer."),
+        ]
+    )
+
+    assert _statuses(data) == ["embedded", "pending", "blank", "pending"]
+
+
+@pytest.mark.parametrize("rotation", [90, 180, 270])
+def test_rotated_stamped_scan_is_still_pending(rotation: int) -> None:
+    data = build_pdf([("stamped_scan", "Rotated scan.")], rotation=rotation)
+
+    assert _statuses(data) == ["pending"]
+
+
+def test_short_text_without_a_large_image_stays_embedded() -> None:
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_text((72, 72), "Annex A")
+    page.insert_image((72, 100, 172, 200), stream=_logo())
+    data = document.tobytes()
+    document.close()
+
+    assert _statuses(data) == ["embedded"]
+
+
+def test_long_text_over_a_full_page_image_stays_embedded() -> None:
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_image(page.rect, stream=_logo(), keep_proportion=False)
+    page.insert_text(
+        (72, 72), "A searchable scan already carries its own complete text layer."
+    )
+    data = document.tobytes()
+    document.close()
+
+    assert _statuses(data) == ["embedded"]
+
+
+def test_vector_only_page_without_text_is_pending() -> None:
+    document = pymupdf.open()
+    page = document.new_page()
+    page.draw_line((72, 72), (300, 300))
+    data = document.tobytes()
+    document.close()
+
+    assert _statuses(data) == ["pending"]
+
+
+def _logo() -> bytes:
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 40, 40))
+    pixmap.clear_with(120)
+    data: bytes = pixmap.tobytes("png")
+    return data

@@ -21,11 +21,33 @@ if (typeof window !== "undefined" && !window.matchMedia) {
     }) as MediaQueryList;
 }
 
+// jsdom does not implement IntersectionObserver either. This one never reports
+// an intersection, so scroll-triggered animations stay in their first state.
+if (typeof window !== "undefined" && !window.IntersectionObserver) {
+  window.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  } as unknown as typeof IntersectionObserver;
+}
+
 // jsdom does not implement scrollIntoView (no real layout engine). The chat
 // transcript calls it to keep new turns in view; stub it as a no-op so that
 // code path is exercised without throwing in tests.
 if (typeof window !== "undefined" && !window.HTMLElement.prototype.scrollIntoView) {
   window.HTMLElement.prototype.scrollIntoView = () => {};
+}
+
+// Node 25+ defines its own `localStorage` global, which is undefined unless
+// Node runs with a storage file, and it hides jsdom's. Put jsdom's back.
+if (typeof window !== "undefined" && !globalThis.localStorage) {
+  const { jsdom } = globalThis as unknown as { jsdom: { window: Window & typeof globalThis } };
+  for (const key of ["localStorage", "Storage"] as const) {
+    Object.defineProperty(globalThis, key, { value: jsdom.window[key], configurable: true });
+  }
 }
 
 afterEach(() => {

@@ -20,10 +20,13 @@ from app.models.quota import AnonymousUsageBucket
 
 QuotaCategory = Literal["analysis", "index", "question"]
 
+# Not a session digest (those are 64 hex characters), so it cannot collide.
+SITE_WIDE_DIGEST = "site-wide"
+
 
 @dataclass
 class QuotaExceededError(Exception):
-    category: QuotaCategory
+    category: QuotaCategory | Literal["ocr_page"]
     limit: int
     retry_at: datetime | None
 
@@ -124,6 +127,64 @@ async def reserve_quota(
     # work that may already have incurred cost.
     await session.commit()
     return limit - consumed
+
+
+async def reserve_transcription_pages(
+    session: AsyncSession,
+    identity: str | None,
+    pages: int,
+    *,
+    now: datetime | None = None,
+) -> None:
+    """Reserve `pages` against the session's and the whole site's daily limits.
+
+    Both limits are taken together or not at all, inside the caller's
+    transaction: the caller commits them with the work they pay for. The site
+    limit exists because clearing cookies starts a new session. Raises
+    `QuotaExceededError`; its `retry_at` is None when waiting cannot help
+    because the document alone exceeds a daily limit.
+    """
+    settings = load_anonymous_quota_settings()
+    if not settings.public_demo_mode:
+        return
+    if identity is None:
+        raise RuntimeError("public-mode quota reservation requires an identity")
+    current = (now or datetime.now(UTC)).astimezone(UTC)
+    start = datetime.combine(current.date(), time.min, tzinfo=UTC)
+    end = start + timedelta(days=1)
+    limits = (
+        (identity, settings.max_ocr_pages_per_day),
+        (SITE_WIDE_DIGEST, settings.max_site_ocr_pages_per_day),
+    )
+    for _, limit in limits:
+        if pages > limit:
+            raise QuotaExceededError("ocr_page", limit, None)
+
+    async with session.begin_nested():
+        for digest, limit in limits:
+            statement = (
+                insert(AnonymousUsageBucket)
+                .values(
+                    id=uuid.uuid4(),
+                    session_digest=digest,
+                    category="ocr_page",
+                    scope_id=None,
+                    window_start=start,
+                    window_end=end,
+                    consumed=pages,
+                )
+                .on_conflict_do_update(
+                    constraint="uq_anonymous_usage_logical_bucket",
+                    set_={
+                        "consumed": AnonymousUsageBucket.consumed + pages,
+                        "updated_at": current,
+                    },
+                    where=AnonymousUsageBucket.consumed + pages <= limit,
+                )
+                .returning(AnonymousUsageBucket.consumed)
+            )
+            if (await session.execute(statement)).scalar_one_or_none() is None:
+                raise QuotaExceededError("ocr_page", limit, end)
 
 
 async def get_usage_allowances(

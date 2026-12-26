@@ -29,7 +29,7 @@ class AnonymousUsageBucket(Base):
             postgresql_nulls_not_distinct=True,
         ),
         CheckConstraint(
-            "category IN ('analysis', 'index', 'question')",
+            "category IN ('analysis', 'index', 'question', 'ocr_page')",
             name="ck_anonymous_usage_category_valid",
         ),
         CheckConstraint(

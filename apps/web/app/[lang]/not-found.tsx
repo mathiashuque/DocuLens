@@ -1,6 +1,7 @@
 import { lang } from "next/root-params";
 import Link from "next/link";
 
+import { PRIMARY_BUTTON } from "@/components/ui/button-styles";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
@@ -16,7 +17,7 @@ export default async function LocaleNotFound() {
       <p className="text-ink-muted">{dict.notFound.body}</p>
       <Link
         href={`/${locale}`}
-        className="mt-2 inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:active:scale-[0.98]"
+        className={`mt-2 ${PRIMARY_BUTTON}`}
       >
         {dict.notFound.homeCta}
       </Link>

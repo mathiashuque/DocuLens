@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { PRIMARY_BUTTON } from "@/components/ui/button-styles";
 import en from "@/lib/i18n/dictionaries/en";
 import es from "@/lib/i18n/dictionaries/es";
 import { isLocale } from "@/lib/i18n/locales";
@@ -31,7 +32,7 @@ export default function DocumentError({ reset }: { error: Error; reset: () => vo
         </button>
         <Link
           href={`/${locale}`}
-          className="inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:active:scale-[0.98]"
+          className={PRIMARY_BUTTON}
         >
           {dict.document.uploadCta}
         </Link>
