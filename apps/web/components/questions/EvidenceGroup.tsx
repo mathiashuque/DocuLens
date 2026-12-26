@@ -29,7 +29,7 @@ export function EvidenceGroup({
       <p className="text-xs font-semibold tracking-wide text-ink-subtle uppercase">{dict.sourcesLabel}</p>
       <StaggerGroup as="ul" className="flex flex-col gap-3" aria-label={dict.evidenceCitationsAriaLabel}>
         {citations.map((citation, index) => (
-          <StaggerItem as="li" key={citation.chunk_id} className="list-none">
+          <StaggerItem as="li" key={`${citation.chunk_id}-${index}`} className="list-none">
             <p className="text-xs font-medium text-ink-subtle">
               {interpolate(dict.citationLabel, { index: index + 1 })}
               {citation.transcribed ? ` · ${dict.transcribedLabel}` : null}

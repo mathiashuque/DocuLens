@@ -61,6 +61,7 @@ const es: Dictionary = {
     errorNetwork: "No se pudo contactar el servicio de subida. Verifica tu conexión e inténtalo de nuevo.",
     errorUnexpectedResponse: "El servicio de subida devolvió una respuesta inesperada.",
     errorTooLargeServer: "Ese archivo es demasiado grande. Sube un PDF de menos de 4 MB.",
+    errorTooManyPages: "Ese PDF tiene demasiadas páginas. Sube uno de hasta 40 páginas.",
     errorUnsupportedType: "Ese tipo de archivo no es compatible. Sube un PDF.",
     errorProcessingFailed: "No se pudo procesar el PDF. Puede estar cifrado o dañado.",
     errorGeneric: "Algo salió mal al subir el documento. Inténtalo de nuevo.",

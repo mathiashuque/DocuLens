@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { BackendConfigError, getBackendBaseUrl } from "@/lib/backend-config";
+import { TOO_MANY_PAGES } from "@/lib/upload";
 
 export const runtime = "nodejs";
 
@@ -97,10 +98,11 @@ export async function POST(request: NextRequest) {
   }
 
   if (KNOWN_UPSTREAM_ERROR_STATUSES.has(response.status)) {
+    const detail = extractDetail(parsedBody);
     return safeErrorResponse(
       response.status,
-      "upload_rejected",
-      extractDetail(parsedBody) ?? "The document could not be uploaded."
+      detail === "Document exceeds the configured page limit." ? TOO_MANY_PAGES : "upload_rejected",
+      detail ?? "The document could not be uploaded."
     );
   }
 

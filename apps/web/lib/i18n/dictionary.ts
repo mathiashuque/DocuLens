@@ -58,6 +58,7 @@ export type Dictionary = {
     errorNetwork: string;
     errorUnexpectedResponse: string;
     errorTooLargeServer: string;
+    errorTooManyPages: string;
     errorUnsupportedType: string;
     errorProcessingFailed: string;
     errorGeneric: string;

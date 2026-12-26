@@ -136,6 +136,8 @@ def test_page_count_limit_is_enforced(client: TestClient) -> None:
     )
 
     assert response.status_code == 413
+    # The web upload proxy matches this text to show its own page-limit message.
+    assert response.json()["detail"] == "Document exceeds the configured page limit."
 
 
 # Missing-filename fallback is covered in tests/unit/services/test_document_parsing.py;

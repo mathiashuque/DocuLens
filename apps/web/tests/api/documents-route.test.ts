@@ -91,6 +91,18 @@ describe("POST /api/documents", () => {
     expect(body.message).toBe("Encrypted PDFs are not supported.");
   });
 
+  it.each([
+    ["Document exceeds the configured page limit.", "too_many_pages"],
+    ["Upload exceeds the configured size limit.", "upload_rejected"],
+  ])("tells the two 413 reasons apart: %s", async (detail, error) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(413, { detail })));
+
+    const response = await POST(requestWithFile({ file: pdfFile }));
+
+    expect(response.status).toBe(413);
+    expect((await response.json()).error).toBe(error);
+  });
+
   it("returns a safe 502 when the backend is unreachable", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("connection refused")));
 

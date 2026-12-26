@@ -70,6 +70,12 @@ describe("uploadDocument", () => {
     }
   });
 
+  it("tells a page-limit rejection apart from a file that is too large", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(413, { error: "too_many_pages", message: "x" })));
+
+    expect(await uploadDocument(file, en.upload)).toEqual({ ok: false, message: en.upload.errorTooManyPages });
+  });
+
   it("keeps the size message when the 413 body is not JSON", async () => {
     vi.stubGlobal(
       "fetch",

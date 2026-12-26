@@ -40,9 +40,9 @@ extractor, and validated before anything is shown.
 
 Three precomputed demo documents are seeded for exploration without an
 upload, and are visibly labeled as precomputed. Local development is
-unmetered; a public deployment would apply small daily quotas per anonymous
-session (see [Anonymous public quotas](#anonymous-public-quotas)). No public
-deployment exists yet — this repository is set up to run locally.
+unmetered; the public site applies small daily quotas per anonymous
+session (see [Anonymous public quotas](#anonymous-public-quotas)). The public
+site runs at [doculens.mathiashuque.dev](https://doculens.mathiashuque.dev).
 
 ### Scanned pages
 
@@ -364,6 +364,4 @@ limitations.
   quality score yet.
 - Reranking is not implemented; retrieval is a single-pass vector search over
   pgvector.
-- There is no public deployment, hosted demo URL, or screenshot/diagram media
-  in this repository yet — everything above is verified against the code and
-  runs locally.
+- There is no screenshot or diagram media in this repository yet.
