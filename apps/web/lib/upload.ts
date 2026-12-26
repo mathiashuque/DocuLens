@@ -4,6 +4,8 @@ import { parseDocument, type Document } from "./document-schema";
 // Uploads pass through a Vercel function, which rejects request bodies over
 // 4.5 MB. This leaves room for the multipart envelope.
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+/** Error kind the upload proxy reports when a PDF exceeds the page limit. */
+export const TOO_MANY_PAGES = "too_many_pages";
 export const ACCEPTED_CONTENT_TYPE = "application/pdf";
 
 export type UploadResult =
@@ -46,12 +48,15 @@ export async function uploadDocument(
     return { ok: false, message: dict.errorNetwork };
   }
 
+  const text = await response.text();
   // Checked before parsing: a platform-level 413 need not have a JSON body.
   if (response.status === 413) {
-    return { ok: false, message: dict.errorTooLargeServer };
+    return {
+      ok: false,
+      message: text.includes(TOO_MANY_PAGES) ? dict.errorTooManyPages : dict.errorTooLargeServer,
+    };
   }
 
-  const text = await response.text();
   let body: unknown;
   try {
     body = text ? JSON.parse(text) : undefined;

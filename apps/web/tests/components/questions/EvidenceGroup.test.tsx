@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { EvidenceGroup } from "@/components/questions/EvidenceGroup";
 import en from "@/lib/i18n/dictionaries/en";
@@ -19,6 +19,14 @@ describe("EvidenceGroup", () => {
     rerender(<EvidenceGroup citations={[digital, scanned]} dict={es.questions} />);
     expect(screen.getAllByRole("listitem")[1]).toHaveTextContent("transcripción automática");
     expect(screen.getByText(/pueden contener errores/)).toBeInTheDocument();
+  });
+
+  it("accepts two quotes from the same passage", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<EvidenceGroup citations={[digital, { ...digital, evidence: "Second quote." }]} dict={en.questions} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   it("shows no transcription notice for embedded text", () => {

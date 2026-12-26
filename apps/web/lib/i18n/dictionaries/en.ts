@@ -61,6 +61,7 @@ const en: Dictionary = {
     errorNetwork: "Could not reach the upload service. Check your connection and try again.",
     errorUnexpectedResponse: "The upload service returned an unexpected response.",
     errorTooLargeServer: "That file is too large. Upload a PDF under 4 MB.",
+    errorTooManyPages: "That PDF has too many pages. Upload one with up to 40 pages.",
     errorUnsupportedType: "That file type isn't supported. Upload a PDF.",
     errorProcessingFailed: "The PDF could not be processed. It may be encrypted or corrupted.",
     errorGeneric: "Something went wrong uploading the document. Please try again.",
