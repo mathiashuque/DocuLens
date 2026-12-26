@@ -9,6 +9,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -33,7 +34,8 @@ class Document(Base):
     __table_args__ = (
         CheckConstraint("page_count > 0", name="ck_documents_page_count_positive"),
         CheckConstraint(
-            "status IN ('parsed', 'ocr_required')", name="ck_documents_status_valid"
+            "status IN ('parsed', 'ocr_required', 'ocr_pending')",
+            name="ck_documents_status_valid",
         ),
         CheckConstraint(
             "content_hash ~ '^[0-9a-f]{64}$'", name="ck_documents_content_hash_format"
@@ -88,6 +90,14 @@ class DocumentPage(Base):
         CheckConstraint(
             "page_number > 0", name="ck_document_pages_page_number_positive"
         ),
+        CheckConstraint(
+            "text_status IN ('embedded', 'blank', 'pending', 'transcribed', 'unread')",
+            name="ck_document_pages_text_status_valid",
+        ),
+        CheckConstraint(
+            "transcription_attempts >= 0",
+            name="ck_document_pages_transcription_attempts_nonnegative",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -98,8 +108,38 @@ class DocumentPage(Base):
     )
     page_number: Mapped[int] = mapped_column(Integer, nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
+    # See `ingestion.models.PageTextStatus`.
+    text_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="embedded", server_default="embedded"
+    )
+    transcription_attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    transcription_claimed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     document: Mapped["Document"] = relationship(back_populates="pages")
+
+
+class DocumentSource(Base):
+    """The uploaded PDF, kept only while its scanned pages await transcription.
+
+    Deleted when transcription ends. Deliberately not a relationship on
+    `Document`, so document reads never load the file.
+    """
+
+    __tablename__ = "document_sources"
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("documents.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    pdf: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), index=True
+    )
 
 
 class DocumentSection(Base):

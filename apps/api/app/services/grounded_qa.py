@@ -167,6 +167,9 @@ async def answer_question(
     document = await DocumentRepository(session).get(document_id)
     assert document is not None  # search_document already confirmed existence
     document_pages = {page.page_number: page.text for page in document.pages}
+    transcribed_pages = frozenset(
+        page.page_number for page in document.pages if page.text_status == "transcribed"
+    )
 
     active_provider = provider if provider is not None else _build_provider(settings)
     blocks = _to_blocks(context_items)
@@ -176,7 +179,10 @@ async def answer_question(
         system_instruction=SYSTEM_INSTRUCTION, user_content=user_content
     )
     validation = validate_candidate(
-        candidate, context_items=context_items, document_pages=document_pages
+        candidate,
+        context_items=context_items,
+        document_pages=document_pages,
+        transcribed_pages=transcribed_pages,
     )
 
     if candidate.status == "insufficient_evidence":
@@ -192,7 +198,10 @@ async def answer_question(
         if repaired.status == "insufficient_evidence":
             return _INSUFFICIENT
         repaired_validation = validate_candidate(
-            repaired, context_items=context_items, document_pages=document_pages
+            repaired,
+            context_items=context_items,
+            document_pages=document_pages,
+            transcribed_pages=transcribed_pages,
         )
         if not repaired_validation.valid:
             return _INSUFFICIENT

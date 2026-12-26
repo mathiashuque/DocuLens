@@ -14,6 +14,33 @@ from ingestion.models import DocumentPage as ParsedPage
 from ingestion.sections import SectionCandidate
 
 
+def build_sections(candidates: list[SectionCandidate]) -> list[DocumentSection]:
+    """Map detected sections to rows.
+
+    Section IDs are generated up front so parent relationships can be mapped
+    explicitly by candidate position rather than inferred from row order.
+    """
+    section_ids = [uuid.uuid4() for _ in candidates]
+    return [
+        DocumentSection(
+            id=section_ids[index],
+            parent_section_id=(
+                section_ids[candidate.parent_index]
+                if candidate.parent_index is not None
+                else None
+            ),
+            ordinal=index + 1,
+            title=candidate.title,
+            level=candidate.level,
+            page_start=candidate.page_start,
+            page_end=candidate.page_end,
+            section_path=candidate.section_path,
+            text=candidate.text,
+        )
+        for index, candidate in enumerate(candidates)
+    ]
+
+
 class DocumentRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -29,14 +56,10 @@ class DocumentRepository:
     ) -> Document:
         """Insert a document, its parsed pages, and detected sections as one flush.
 
-        Section IDs are generated up front so parent relationships can be
-        mapped explicitly by candidate position rather than inferred from
-        row order. A constraint violation on any row raises and leaves
+        A constraint violation on any row raises and leaves
         nothing committed; the caller's transaction boundary owns the
         rollback.
         """
-        section_candidates = sections or []
-        section_ids = [uuid.uuid4() for _ in section_candidates]
         document = Document(
             id=uuid.uuid4(),
             filename=filename,
@@ -44,27 +67,14 @@ class DocumentRepository:
             page_count=len(pages),
             status=status,
             pages=[
-                DocumentPage(page_number=page.page_number, text=page.text)
+                DocumentPage(
+                    page_number=page.page_number,
+                    text=page.text,
+                    text_status=page.text_status,
+                )
                 for page in pages
             ],
-            sections=[
-                DocumentSection(
-                    id=section_ids[index],
-                    parent_section_id=(
-                        section_ids[candidate.parent_index]
-                        if candidate.parent_index is not None
-                        else None
-                    ),
-                    ordinal=index + 1,
-                    title=candidate.title,
-                    level=candidate.level,
-                    page_start=candidate.page_start,
-                    page_end=candidate.page_end,
-                    section_path=candidate.section_path,
-                    text=candidate.text,
-                )
-                for index, candidate in enumerate(section_candidates)
-            ],
+            sections=build_sections(sections or []),
         )
         self._session.add(document)
         await self._session.flush()

@@ -254,3 +254,51 @@ def test_document_classification_migration_preserves_existing_document_rows(
     assert document_count == 1
     assert page_count == 1
     assert section_count == 0
+
+
+def test_page_transcription_migration_labels_existing_pages(postgres_url: str) -> None:
+    """Earlier empty pages become `unread`; pages with text stay `embedded`."""
+    document_id = uuid.uuid4()
+    _insert_document_and_page(postgres_url, document_id)
+
+    async def run(statement: str) -> list[str]:
+        engine = create_async_engine(postgres_url)
+        try:
+            async with engine.begin() as connection:
+                result = await connection.execute(text(statement), {"id": document_id})
+                return list(result.scalars()) if result.returns_rows else []
+        finally:
+            await engine.dispose()
+
+    previous = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = postgres_url
+    try:
+        config = Config(str(ALEMBIC_INI))
+        command.downgrade(config, "0008")
+        asyncio.run(
+            run(
+                "INSERT INTO document_pages (document_id, page_number, text) "
+                "VALUES (:id, 2, '')"
+            )
+        )
+        command.upgrade(config, "head")
+        statuses = asyncio.run(
+            run(
+                "SELECT text_status FROM document_pages "
+                "WHERE document_id = :id ORDER BY page_number"
+            )
+        )
+        assert statuses == ["embedded", "unread"]
+
+        # A waiting mixed document falls back to a status 0008 accepts.
+        asyncio.run(run("UPDATE documents SET status = 'ocr_pending' WHERE id = :id"))
+        command.downgrade(config, "0008")
+        assert asyncio.run(run("SELECT status FROM documents WHERE id = :id")) == [
+            "parsed"
+        ]
+        command.upgrade(config, "head")
+    finally:
+        if previous is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = previous

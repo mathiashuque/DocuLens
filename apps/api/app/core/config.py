@@ -42,6 +42,8 @@ class AnonymousQuotaSettings:
     max_indexes_per_day: int
     max_questions_per_document: int
     session_max_age_seconds: int
+    max_ocr_pages_per_day: int = 40
+    max_site_ocr_pages_per_day: int = 300
 
 
 def load_anonymous_quota_settings() -> AnonymousQuotaSettings:
@@ -60,6 +62,8 @@ def load_anonymous_quota_settings() -> AnonymousQuotaSettings:
         session_max_age_seconds=_positive_int(
             "ANONYMOUS_SESSION_MAX_AGE_SECONDS", 60 * 60 * 24 * 30
         ),
+        max_ocr_pages_per_day=_positive_int("MAX_OCR_PAGES_PER_DAY", 40),
+        max_site_ocr_pages_per_day=_positive_int("MAX_SITE_OCR_PAGES_PER_DAY", 300),
     )
 
 
@@ -77,6 +81,44 @@ def load_upload_settings() -> UploadSettings:
     return UploadSettings(
         max_upload_mb=_positive_int("MAX_UPLOAD_MB", 4),
         max_document_pages=_positive_int("MAX_DOCUMENT_PAGES", 40),
+    )
+
+
+@dataclass(frozen=True)
+class TranscriptionSettings:
+    """Scanned-page transcription (OCR) configuration.
+
+    Off unless `OCR_ENABLED` is true and a key exists. While it is off, uploads
+    behave as if no transcription existed and never store the PDF.
+    """
+
+    enabled: bool
+    api_key: str | None
+    model: str
+    reasoning_effort: str | None
+    timeout_seconds: float
+    max_output_tokens: int
+
+
+DEFAULT_OCR_MODEL = "gpt-5.6-luna"
+DEFAULT_OCR_REASONING_EFFORT = "none"
+DEFAULT_OCR_TIMEOUT_SECONDS = 40.0
+DEFAULT_OCR_MAX_OUTPUT_TOKENS = 4096
+
+
+def load_transcription_settings() -> TranscriptionSettings:
+    api_key = os.environ.get("OPENAI_API_KEY") or None
+    return TranscriptionSettings(
+        enabled=_boolean("OCR_ENABLED", False) and api_key is not None,
+        api_key=api_key,
+        model=os.environ.get("OCR_MODEL") or DEFAULT_OCR_MODEL,
+        # An empty value omits the field, for models without reasoning.
+        reasoning_effort=os.environ.get(
+            "OCR_REASONING_EFFORT", DEFAULT_OCR_REASONING_EFFORT
+        )
+        or None,
+        timeout_seconds=DEFAULT_OCR_TIMEOUT_SECONDS,
+        max_output_tokens=DEFAULT_OCR_MAX_OUTPUT_TOKENS,
     )
 
 

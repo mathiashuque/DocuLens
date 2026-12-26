@@ -24,7 +24,7 @@ class DocumentNotFoundError(Exception):
 
 
 class TextlessDocumentError(Exception):
-    """The document is `ocr_required` or otherwise has no extracted text."""
+    """The document is not `parsed` yet or otherwise has no extracted text."""
 
 
 class ClassificationNotFoundError(Exception):
@@ -32,7 +32,7 @@ class ClassificationNotFoundError(Exception):
 
 
 def has_usable_text(document: Document) -> bool:
-    if document.status == "ocr_required":
+    if document.status != "parsed":
         return False
     return any(page.text.strip() for page in document.pages)
 

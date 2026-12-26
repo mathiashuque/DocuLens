@@ -4,6 +4,7 @@ import type { DocumentStatus } from "@/lib/document-schema";
 const STYLES: Record<DocumentStatus, string> = {
   parsed: "bg-success text-success-ink ring-success-line",
   ocr_required: "bg-warning text-warning-ink ring-warning-line",
+  ocr_pending: "bg-accent-soft text-accent-strong ring-accent/20",
 };
 
 export function StatusBadge({ status, dict }: { status: DocumentStatus; dict: Dictionary["status"] }) {

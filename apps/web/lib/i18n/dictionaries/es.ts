@@ -50,6 +50,7 @@ const es: Dictionary = {
     uploadButton: "Subir documento",
     uploading: "Subiendo…",
     preparing: "Preparando…",
+    transcribing: "Leyendo páginas escaneadas… {finished} de {total}",
     fileInputAriaLabel: "Documento PDF",
     liveUploading: "Subiendo documento.",
     livePreparing: "Preparando el documento para preguntas.",
@@ -87,11 +88,15 @@ const es: Dictionary = {
     precomputedDemoBody:
       "Este documento sintético se preparó de antemano. Cargarlo no realiza ninguna llamada a un proveedor de IA.",
     ocrRequiredBody:
-      "No se pudo extraer texto útil de este documento. Puede ser una imagen escaneada, y el OCR aún no es compatible, por lo que no puede usarse para preguntas y respuestas.",
+      "No se pudo leer texto útil en este documento, por lo que no puede usarse para preguntas y respuestas. Puede ser un escaneo que no se pudo transcribir.",
+    transcribedPages:
+      "Páginas escaneadas leídas por transcripción automática: {pages}. Las transcripciones pueden contener errores, así que verifica las citas importantes con el original.",
+    unreadPages: "Páginas donde no se pudo leer texto, por lo que las respuestas no las incluyen: {pages}.",
   },
   status: {
     parsed: "Procesado",
     ocr_required: "Requiere OCR",
+    ocr_pending: "Leyendo escaneos",
   },
   notFound: {
     heading: "Página no encontrada",
@@ -128,6 +133,9 @@ const es: Dictionary = {
     citationLabel: "Cita {index}",
     evidenceCitationsAriaLabel: "Citas de la respuesta",
     evidencePageLabel: "Página {page}",
+    transcribedLabel: "transcripción automática",
+    transcribedNotice:
+      "Las citas marcadas como «transcripción automática» se leyeron de una página escaneada y pueden contener errores. Verifícalas con el original.",
     exampleQuestionSr: "Pregunta de ejemplo: ",
     demoQuestionsAriaLabel: "Preguntas de demostración precalculadas",
     demoBadge: "Demostración precalculada",
@@ -140,6 +148,11 @@ const es: Dictionary = {
     invalidQuestion: "Escribe una pregunta dentro de la longitud permitida.",
     validQuestionRetry: "Escribe una pregunta válida e inténtalo de nuevo.",
     qaUnavailable: "El servicio de preguntas y respuestas no está disponible en este momento. Inténtalo de nuevo en breve.",
+    transcriptionFailed:
+      "No se pudieron leer las páginas escaneadas en este momento. Inténtalo de nuevo: las páginas ya leídas se conservan.",
+    transcriptionLimit:
+      "El cupo de hoy para leer páginas escaneadas no alcanza para este documento. Guarda la dirección de esta página y vuelve dentro de las próximas 48 horas.",
+    noReadableText: "No se encontró texto legible en este documento, por lo que no puede usarse para preguntas y respuestas.",
     resetSuffix: " Se restablece a las {time}.",
   },
   metadata: {

@@ -12,3 +12,20 @@ This is a deterministic, no-network harness over synthetic fixtures, fake embedd
 ## Methodology and limitations
 
 Retrieval preserves chunk/page provenance and reports cross-document leakage separately. Grounded-QA validates recorded citations against retrieved context; it does not measure live-model answer quality. Classification and extraction fixtures currently support evaluator/validator correctness only because they have no independent stored predictions; no quality score is published for them.
+
+## Scanned-page transcription
+
+`python -m evals.transcription_eval` renders six synthetic English and Spanish pages with known text to image-only PDF pages, runs them through the production page detection and rendering, and reports:
+
+- **Character and word error rate:** edits needed to reach the known text, divided by its length.
+- **Quote match rate:** share of expected quotes found exactly in the transcription. Citation validation needs an exact match, so one wrong accent can break a quote even when the error rate is low.
+
+The default run scores hand-written sample outputs. It checks the evaluator, **not a model**, and its numbers must not be quoted as accuracy.
+
+A real measurement makes six paid calls, needs `OPENAI_API_KEY` in the environment, and never runs in tests or CI:
+
+```sh
+python -m evals.transcription_eval --live --confirm-paid-calls --output evals/results/transcription-live.json
+```
+
+The pages are clean renders. They do not represent handwriting, skewed photos, stamps or poor scans, so a good result here is a lower bar than real documents.

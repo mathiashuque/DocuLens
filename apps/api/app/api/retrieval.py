@@ -21,6 +21,7 @@ from app.services.indexing import (
     EmbeddingProviderRequestError,
     EmbeddingProviderUnavailableError,
     IneligibleDocumentError,
+    TranscriptionPendingError,
     index_document,
 )
 from app.services.indexing import (
@@ -59,6 +60,11 @@ async def index_document_route(
         )
     except IndexDocumentNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Document not found.") from exc
+    except TranscriptionPendingError as exc:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Document is awaiting transcription.",
+        ) from exc
     except (IneligibleDocumentError, ChunkingError) as exc:
         raise HTTPException(
             status.HTTP_409_CONFLICT,

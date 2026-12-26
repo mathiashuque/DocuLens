@@ -27,6 +27,9 @@ class ValidatedCitation:
     chunk_id: uuid.UUID
     page: int
     evidence: str
+    # The page text came from an automatic transcription, so the quote was
+    # checked against that transcription and not against the original scan.
+    transcribed: bool = False
 
 
 @dataclass(frozen=True)
@@ -40,6 +43,7 @@ def _validate_one_citation(
     citation: CitationCandidate,
     context_by_id: dict[str, EvidenceContextItem],
     document_pages: dict[int, str],
+    transcribed_pages: frozenset[int],
 ) -> tuple[ValidatedCitation | None, str | None]:
     context_item = context_by_id.get(citation.chunk_id)
     if context_item is None:
@@ -80,6 +84,7 @@ def _validate_one_citation(
             chunk_id=context_item.chunk_id,
             page=citation.page,
             evidence=citation.evidence,
+            transcribed=citation.page in transcribed_pages,
         ),
         None,
     )
@@ -90,13 +95,16 @@ def validate_candidate(
     *,
     context_items: list[EvidenceContextItem],
     document_pages: dict[int, str],
+    transcribed_pages: frozenset[int] = frozenset(),
 ) -> CitationValidationResult:
     """Validate one generated candidate against the exact retrieved context
     and the document's original page text.
 
     `document_pages` maps physical page number to that page's exact
     persisted text, scoped to the requested document only (so a citation can
-    never resolve against another document's pages).
+    never resolve against another document's pages). `transcribed_pages` lists
+    the pages whose text is an automatic transcription; it only labels
+    citations and never relaxes validation.
     """
     if candidate.status == "insufficient_evidence":
         if candidate.citations:
@@ -126,7 +134,9 @@ def validate_candidate(
     validated: list[ValidatedCitation] = []
 
     for citation in candidate.citations:
-        result, error = _validate_one_citation(citation, context_by_id, document_pages)
+        result, error = _validate_one_citation(
+            citation, context_by_id, document_pages, transcribed_pages
+        )
         if error is not None:
             errors.append(error)
             continue
