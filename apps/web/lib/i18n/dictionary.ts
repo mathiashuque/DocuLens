@@ -15,6 +15,7 @@ export type Dictionary = {
     languageSwitcherLabel: string;
     /** `{language}` */
     languageOptionAriaLabel: string;
+    themeToggleLabel: string;
   };
   footer: {
     tagline: string;
@@ -34,6 +35,7 @@ export type Dictionary = {
     jsonLdDescription: string;
     motifQuestion: string;
     motifQuote: string;
+    motifAnswer: string;
   };
   upload: {
     dropPrefix: string;

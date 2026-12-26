@@ -1,11 +1,73 @@
 @import "tailwindcss";
 
 /*
- * Small tokenized palette: a cool-neutral canvas behind white paper-like
- * surfaces, deep ink text, one restrained indigo/cyan accent pair, and amber
- * reserved for evidence warnings/insufficient-evidence states. Components
- * reference these instead of scattering one-off hex values.
+ * Small tokenized palette: a cool-neutral canvas behind paper-like surfaces,
+ * deep ink text, one indigo accent, a yellow marker reserved for quoted
+ * evidence, and four status sets. Every color is defined once with
+ * `light-dark(light, dark)`, so the page follows the system theme with no
+ * JavaScript; `data-theme` (see `lib/theme.ts`) only overrides `color-scheme`.
+ * Components reference these tokens instead of one-off palette classes.
+ * Text pairs are held to 4.5:1 by `tests/styles/palette-contrast.test.ts`.
  */
+:root {
+  color-scheme: light dark;
+
+  --canvas: light-dark(#eef1f6, #0f1220);
+  --canvas-strong: light-dark(#e4e8f1, #1c2136);
+  --surface: light-dark(#ffffff, #171b2d);
+  --surface-muted: light-dark(#f8f9fc, #1b2034);
+  --ink: light-dark(#161a2e, #e8eaf5);
+  --ink-muted: light-dark(#4c5268, #b0b6cd);
+  --ink-subtle: light-dark(#5f6580, #8f96b2);
+  --hairline: light-dark(#dfe3ee, #2a3048);
+
+  /* `accent` is for text, icons and outlines; `accent-solid` is the fill
+     behind white text, which needs a deeper indigo in the dark theme. */
+  --accent: light-dark(#4338ca, #8f8bff);
+  --accent-strong: light-dark(#362d9c, #b4b1ff);
+  --accent-soft: light-dark(#eef0fd, #25254d);
+  --accent-solid: light-dark(#4338ca, #5b50e6);
+  --accent-solid-hover: light-dark(#362d9c, #4f44d6);
+
+  --mark: light-dark(#ffe58a, #6a5312);
+
+  --warning: light-dark(#fffbeb, #2e2410);
+  --warning-ink: light-dark(#78350f, #f5cf7a);
+  --warning-line: light-dark(#fcd34d, #6b5420);
+  --danger: light-dark(#fef2f2, #34181c);
+  --danger-ink: light-dark(#991b1b, #ffb0ae);
+  --danger-line: light-dark(#fca5a5, #7a3338);
+  --info: light-dark(#f0f9ff, #122a3c);
+  --info-ink: light-dark(#0c4a6e, #a3d8f7);
+  --info-line: light-dark(#7dd3fc, #2a5673);
+  --success: light-dark(#ecfdf5, #12302a);
+  --success-ink: light-dark(#065f46, #8fe0bf);
+  --success-line: light-dark(#a7d9c5, #2a6152);
+
+  --shadow-near: light-dark(rgb(22 26 46 / 0.05), rgb(0 0 0 / 0.3));
+  --shadow-far: light-dark(rgb(22 26 46 / 0.18), rgb(0 0 0 / 0.55));
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Only for things a color token can't express, such as which icon shows. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
@@ -13,31 +75,40 @@
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  --color-canvas: #eef1f6;
-  --color-canvas-strong: #e4e8f1;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f8f9fc;
-  --color-ink: #161a2e;
-  --color-ink-muted: #4c5268;
-  --color-ink-subtle: #6b718a;
-  --color-hairline: #dfe3ee;
-  --color-accent: #4338ca;
-  --color-accent-strong: #362d9c;
-  --color-accent-soft: #eef0fd;
-  --color-cyan: #0e7c8c;
-  --color-cyan-soft: #e7f6f8;
+  --color-canvas: var(--canvas);
+  --color-canvas-strong: var(--canvas-strong);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
+  --color-mark: var(--mark);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-line: var(--warning-line);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-line: var(--danger-line);
+  --color-info: var(--info);
+  --color-info-ink: var(--info-ink);
+  --color-info-line: var(--info-line);
+  --color-success: var(--success);
+  --color-success-ink: var(--success-ink);
+  --color-success-line: var(--success-line);
 
   --radius-card: 0.875rem;
   --radius-chip: 999px;
 
   --shadow-card:
-    0 1px 2px 0 rgb(22 26 46 / 0.04), 0 10px 28px -14px rgb(22 26 46 / 0.16);
+    0 1px 2px 0 var(--shadow-near), 0 10px 28px -14px var(--shadow-far);
   --shadow-card-hover:
-    0 2px 4px 0 rgb(22 26 46 / 0.06), 0 16px 32px -14px rgb(22 26 46 / 0.2);
-}
-
-:root {
-  color-scheme: light;
+    0 2px 4px 0 var(--shadow-near), 0 16px 32px -14px var(--shadow-far);
 }
 
 body {
@@ -45,14 +116,90 @@ body {
 }
 
 ::selection {
-  background-color: var(--color-accent-soft);
-  color: var(--color-accent-strong);
+  background-color: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* The lens in `PageScan`, in its SVG's own units. The resting transform is
+   what reduced motion shows. */
+.page-scan-lens {
+  transform: translate(18px, 24px);
+  animation: page-scan 1.7s ease-in-out infinite alternate;
+}
+
+@keyframes page-scan {
+  0% {
+    transform: translate(8px, 8px);
+  }
+  33% {
+    transform: translate(19px, 13px);
+  }
+  66% {
+    transform: translate(8px, 19px);
+  }
+  100% {
+    transform: translate(18px, 25px);
+  }
+}
+
+/* A highlighter behind quoted evidence. The background belongs to one inline
+   box, so a sweep runs along each wrapped line in turn. */
+.evidence-mark {
+  background: linear-gradient(var(--mark), var(--mark)) 0 0 / 100% 100% no-repeat;
+}
+
+.evidence-mark-sweep {
+  animation: mark-sweep 800ms ease-in-out var(--mark-delay, 0ms) backwards;
+}
+
+@keyframes mark-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+/* Work of unknown length. */
+.indeterminate-bar {
+  animation: indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/*
+ * Theme switch: the new theme spreads out from the toggle. `ThemeToggle` sets
+ * the custom properties and skips the transition under reduced motion.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-spread 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes theme-spread {
+  from {
+    clip-path: circle(0 at var(--theme-x, 100%) var(--theme-y, 0));
+  }
+  to {
+    clip-path: circle(var(--theme-radius, 150%) at var(--theme-x, 100%) var(--theme-y, 0));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

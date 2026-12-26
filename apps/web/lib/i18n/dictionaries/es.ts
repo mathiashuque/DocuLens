@@ -5,6 +5,7 @@ const es: Dictionary = {
     homeLinkAriaLabel: "Inicio de DocuLens",
     languageSwitcherLabel: "Idioma",
     languageOptionAriaLabel: "Cambiar idioma a {language}",
+    themeToggleLabel: "Cambiar entre claro y oscuro",
   },
   footer: {
     tagline: "Evidencia, no suposiciones",
@@ -38,6 +39,7 @@ const es: Dictionary = {
       "Sube un PDF y luego hazle preguntas o solicita un análisis fundamentado en la página y la cita exactas de donde proviene.",
     motifQuestion: "¿Qué pasa si alguna de las partes quiere terminar esto antes de tiempo?",
     motifQuote: "…cualquiera de las partes puede rescindir con sesenta días de preaviso por escrito…",
+    motifAnswer: "Cualquiera puede terminarlo avisando por escrito con sesenta días.",
   },
   upload: {
     dropPrefix: "Suelta un PDF aquí, o",

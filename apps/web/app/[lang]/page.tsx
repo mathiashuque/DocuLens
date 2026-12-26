@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { UploadForm } from "@/components/UploadForm";
 import { UsageAllowance } from "@/components/UsageAllowance";
+import { EvidenceDemo } from "@/components/home/EvidenceDemo";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/motion/primitives";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { interpolate } from "@/lib/i18n/interpolate";
@@ -58,17 +59,18 @@ export default async function HomePage({ params }: HomePageProps) {
 
           <div className="mt-8 max-w-xl rounded-card border border-hairline bg-surface p-6 shadow-card">
             <UploadForm dict={dict} lang={lang} />
-            <UsageAllowance dict={dict.usage} lang={lang} />
+            <div className="mt-3">
+              <UsageAllowance dict={dict.usage} lang={lang} />
+            </div>
           </div>
         </Reveal>
 
-        <Reveal delay={0.08} className="hidden lg:block">
-          <EvidenceMotif
-            pageLabel={interpolate(dict.questions.evidencePageLabel, { page: 12 })}
-            question={dict.home.motifQuestion}
-            quote={dict.home.motifQuote}
-          />
-        </Reveal>
+        <EvidenceDemo
+          question={dict.home.motifQuestion}
+          quote={dict.home.motifQuote}
+          answer={dict.home.motifAnswer}
+          pageLabel={interpolate(dict.questions.evidencePageLabel, { page: 12 })}
+        />
       </div>
 
       <Reveal delay={0.12} className="mt-14 w-full max-w-5xl">
@@ -86,34 +88,6 @@ export default async function HomePage({ params }: HomePageProps) {
           ))}
         </StaggerGroup>
       </Reveal>
-    </div>
-  );
-}
-
-/**
- * Decorative conversation/evidence preview built from semantic HTML/CSS —
- * never a screenshot of a real document, and never a fabricated confidence
- * score, since the product doesn't expose calibrated confidence. The
- * conversational line is presentational flavor, not a real answer, so only
- * the page-evidence caption is localized through the dictionary.
- */
-function EvidenceMotif({ pageLabel, question, quote }: { pageLabel: string; question: string; quote: string }) {
-  return (
-    <div aria-hidden="true" className="flex flex-col gap-3 rounded-card border border-hairline bg-surface p-5 shadow-card">
-      <div className="ml-auto max-w-[80%] rounded-card bg-accent px-3.5 py-2 text-xs text-white">{question}</div>
-      <div className="flex items-start gap-2">
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[9px] font-semibold text-accent-strong">
-          DL
-        </span>
-        <div className="flex flex-col gap-2">
-          <div className="h-2 w-40 rounded-full bg-canvas-strong" />
-          <div className="h-2 w-32 rounded-full bg-canvas-strong" />
-          <div className="mt-1 flex flex-col gap-1 rounded-md border-y border-r border-l-2 border-hairline border-l-accent bg-accent-soft/40 px-3 py-2">
-            <span className="text-[10px] font-medium text-ink-subtle">{pageLabel}</span>
-            <span className="text-xs leading-5 text-ink-muted italic">&ldquo;{quote}&rdquo;</span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

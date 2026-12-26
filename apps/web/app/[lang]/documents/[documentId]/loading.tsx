@@ -1,5 +1,6 @@
 import { lang } from "next/root-params";
 
+import { PageScan } from "@/components/motion/PageScan";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
@@ -16,10 +17,7 @@ export default async function DocumentLoading() {
   return (
     <div className="mx-auto flex h-full min-h-0 w-full max-w-[52rem] flex-1 flex-col px-4 sm:px-6">
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center" role="status">
-        <span
-          aria-hidden="true"
-          className="h-5 w-5 animate-spin rounded-full border-2 border-hairline border-t-accent"
-        />
+        <PageScan />
         <p className="text-sm text-ink-muted">{dict.document.loading}</p>
       </div>
     </div>

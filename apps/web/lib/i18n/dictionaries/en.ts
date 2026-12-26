@@ -5,6 +5,7 @@ const en: Dictionary = {
     homeLinkAriaLabel: "DocuLens home",
     languageSwitcherLabel: "Language",
     languageOptionAriaLabel: "Switch language to {language}",
+    themeToggleLabel: "Switch between light and dark",
   },
   footer: {
     tagline: "Evidence over guesswork",
@@ -38,6 +39,7 @@ const en: Dictionary = {
       "Upload a PDF, then ask it questions or request analysis grounded in the exact page and quote it came from.",
     motifQuestion: "What happens if either party wants to end this early?",
     motifQuote: "…either party may terminate with sixty days’ written notice…",
+    motifAnswer: "Either side can end it with sixty days’ written notice.",
   },
   upload: {
     dropPrefix: "Drop a PDF here, or",

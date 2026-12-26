@@ -11,6 +11,8 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
+import { PRIMARY_BUTTON } from "@/components/ui/button-styles";
+import { PageScan } from "@/components/motion/PageScan";
 import { Reveal } from "@/components/motion/primitives";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locales";
@@ -129,47 +131,63 @@ export function UploadForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       {file ? (
-        <div className="flex items-center gap-3 rounded-md border border-hairline bg-surface-muted px-4 py-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-strong">
-            <FileIcon />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-ink">{file.name}</p>
-            <p className="text-xs text-ink-subtle">{formatBytes(file.size)}</p>
+        <Reveal>
+          <div className="relative flex items-center gap-3 overflow-hidden rounded-md border border-hairline bg-surface-muted px-4 py-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-strong">
+              {busy ? <PageScan size="sm" /> : <FileIcon />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-ink">{file.name}</p>
+              <p className="text-xs text-ink-subtle">{formatBytes(file.size)}</p>
+            </div>
+            <div className="flex shrink-0 gap-1">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={busy}
+                className="rounded-md px-2 py-1.5 text-xs font-medium text-ink-muted hover:bg-canvas-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {t.change}
+              </button>
+              <button
+                type="button"
+                onClick={handleRemove}
+                disabled={busy}
+                className="rounded-md px-2 py-1.5 text-xs font-medium text-ink-muted hover:bg-canvas-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {t.remove}
+              </button>
+            </div>
+            {busy ? (
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-accent-soft">
+                <span className="indeterminate-bar block h-full w-1/3 rounded-full bg-accent" />
+              </span>
+            ) : null}
           </div>
-          <div className="flex shrink-0 gap-1">
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              disabled={busy}
-              className="rounded-md px-2 py-1.5 text-xs font-medium text-ink-muted hover:bg-canvas-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t.change}
-            </button>
-            <button
-              type="button"
-              onClick={handleRemove}
-              disabled={busy}
-              className="rounded-md px-2 py-1.5 text-xs font-medium text-ink-muted hover:bg-canvas-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t.remove}
-            </button>
-          </div>
-        </div>
+        </Reveal>
       ) : (
         <label
           htmlFor={inputId}
           onDragOver={(event) => { event.preventDefault(); if (!busy) setIsDragOver(true); }}
           onDragLeave={() => setIsDragOver(false)}
           onDrop={handleDrop}
-          className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-md border-2 border-dashed px-4 py-8 text-center transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${
-            isDragOver ? "border-accent bg-accent-soft" : "border-hairline hover:border-accent/40"
+          className={`group flex cursor-pointer flex-col items-center gap-1.5 rounded-md border-2 border-dashed px-4 py-8 text-center transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${
+            isDragOver ? "border-accent bg-accent-soft" : "border-ink-subtle/35 hover:border-accent/60"
           }`}
         >
-          <span className="text-sm font-medium text-ink">
+          {/* Children ignore the pointer so dragging across them never reads as
+              leaving the dropzone. */}
+          <span
+            className={`pointer-events-none mb-1 flex h-9 w-9 items-center justify-center rounded-md bg-accent-soft text-accent-strong transition-transform duration-200 ease-out ${
+              isDragOver ? "-translate-y-1.5 scale-110" : "group-hover:-translate-y-0.5"
+            }`}
+          >
+            <FileIcon />
+          </span>
+          <span className="pointer-events-none text-sm font-medium text-ink">
             {t.dropPrefix} <span className="text-accent underline underline-offset-2">{t.browse}</span>
           </span>
-          <span className="text-xs text-ink-subtle">{t.sizeHint}</span>
+          <span className="pointer-events-none text-xs text-ink-subtle">{t.sizeHint}</span>
         </label>
       )}
 
@@ -189,7 +207,7 @@ export function UploadForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
       <button
         type="submit"
         disabled={!file || busy}
-        className="inline-flex w-fit items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-[0.98]"
+        className={PRIMARY_BUTTON}
       >
         {state.status === "uploading" ? t.uploading : state.status === "preparing" ? t.preparing : t.uploadButton}
       </button>
@@ -207,7 +225,7 @@ export function UploadForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
               ref={errorRef}
               role="alert"
               tabIndex={-1}
-              className="text-sm font-medium text-red-700 focus:outline-none"
+              className="text-sm font-medium text-danger-ink focus:outline-none"
             >
               {state.message}
             </p>
@@ -220,7 +238,7 @@ export function UploadForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
                   <button
                     type="button"
                     onClick={() => handleRetryPreparation(retryDocumentId)}
-                    className="inline-flex w-fit items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:active:scale-[0.98]"
+                    className={PRIMARY_BUTTON}
                   >
                     {t.retryPreparation}
                   </button>

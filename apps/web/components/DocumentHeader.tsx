@@ -22,7 +22,7 @@ export function DocumentHeader({ document, dict }: { document: Document; dict: D
       {document.status === "ocr_required" ? (
         <div
           role="alert"
-          className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          className="rounded-md border border-warning-line bg-warning px-4 py-3 text-sm text-warning-ink"
         >
           {dict.document.ocrRequiredBody}
         </div>

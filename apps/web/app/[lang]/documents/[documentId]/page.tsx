@@ -33,7 +33,7 @@ export default async function DocumentPage({ params }: DocumentPageProps) {
       <div className="shrink-0 pt-6">
         <DocumentHeader document={document} dict={dict} />
         {document.demo_slug && !document.demo_questions ? (
-          <aside className="mt-4 rounded-card border border-sky-300 bg-sky-50 p-4 text-sm text-sky-950">
+          <aside className="mt-4 rounded-card border border-info-line bg-info p-4 text-sm text-info-ink">
             <p className="font-semibold">{dict.document.precomputedDemoTitle}</p>
             <p className="mt-1">{dict.document.precomputedDemoBody}</p>
           </aside>

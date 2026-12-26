@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { interpolate } from "@/lib/i18n/interpolate";
 
 /**
@@ -10,17 +12,22 @@ export function EvidenceQuote({
   page,
   quote,
   pageLabel,
+  markDelayMs = 0,
 }: {
   page: number;
   quote: string;
   pageLabel: string;
+  /** When the highlighter starts, so several quotes can be marked in turn. */
+  markDelayMs?: number;
 }) {
   return (
-    <figure className="mt-2 rounded-md border-y border-r border-l-2 border-hairline border-l-accent bg-accent-soft/40 py-2 pr-3 pl-3">
-      <blockquote className="whitespace-pre-wrap break-words text-sm text-ink-muted italic">
-        &ldquo;{quote}&rdquo;
+    <figure className="mt-2 rounded-md border-y border-r border-l-2 border-hairline border-l-accent bg-surface py-2 pr-3 pl-3">
+      <blockquote className="whitespace-pre-wrap break-words text-sm leading-6 text-ink">
+        <span className="evidence-mark evidence-mark-sweep" style={{ "--mark-delay": `${markDelayMs}ms` } as CSSProperties}>
+          &ldquo;{quote}&rdquo;
+        </span>
       </blockquote>
-      <figcaption className="mt-2 text-xs font-medium text-ink-subtle not-italic">
+      <figcaption className="mt-2 text-xs font-medium text-ink-subtle">
         {interpolate(pageLabel, { page })}
       </figcaption>
     </figure>

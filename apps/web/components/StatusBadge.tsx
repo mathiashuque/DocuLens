@@ -2,8 +2,8 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { DocumentStatus } from "@/lib/document-schema";
 
 const STYLES: Record<DocumentStatus, string> = {
-  parsed: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  ocr_required: "bg-amber-50 text-amber-800 ring-amber-600/20",
+  parsed: "bg-success text-success-ink ring-success-line",
+  ocr_required: "bg-warning text-warning-ink ring-warning-line",
 };
 
 export function StatusBadge({ status, dict }: { status: DocumentStatus; dict: Dictionary["status"] }) {

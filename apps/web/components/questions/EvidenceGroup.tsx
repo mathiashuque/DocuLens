@@ -4,6 +4,10 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
 import { interpolate } from "@/lib/i18n/interpolate";
 import type { QuestionCitation } from "@/lib/question-schema";
 
+const FIRST_MARK_MS = 450;
+const MARK_STEP_MS = 350;
+const MAX_MARK_STEPS = 4;
+
 /**
  * Always-visible "Sources" region grouping an answer's citations. Kept
  * non-collapsible: evidence is a product invariant, not decorative metadata,
@@ -29,7 +33,12 @@ export function EvidenceGroup({
             <p className="text-xs font-medium text-ink-subtle">
               {interpolate(dict.citationLabel, { index: index + 1 })}
             </p>
-            <EvidenceQuote page={citation.page} quote={citation.evidence} pageLabel={dict.evidencePageLabel} />
+            <EvidenceQuote
+              page={citation.page}
+              quote={citation.evidence}
+              pageLabel={dict.evidencePageLabel}
+              markDelayMs={FIRST_MARK_MS + Math.min(index, MAX_MARK_STEPS) * MARK_STEP_MS}
+            />
           </StaggerItem>
         ))}
       </StaggerGroup>
